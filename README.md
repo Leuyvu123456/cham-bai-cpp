@@ -33,13 +33,13 @@
 
 ---
 
-## 🚀 Hướng dẫn sử dụng nhanh
+## 🚀 Hướng dẫn sử dụng
 
-1. **Tải về:** Tải tệp `.html` từ kho lưu trữ này về máy tính của bạn (hoặc mở trực tiếp qua trình duyệt).
-2. **Cấu hình API Key:** 
-   * Lấy mã **Gemini API Key** miễn phí tại [Google AI Studio](https://aistudio.google.com/api-keys).
-   * Dán vào mục **API Key** trên góc giao diện.
-3. **Chấm bài:** Dán đề bài (hoặc tải ảnh đề), nhập mã nguồn `.cpp`, chọn chuẩn **C++17 / C++20** và nhấn **CHẤM BÀI**.
+1. **Mở ứng dụng:** Tải tệp `.html` từ kho lưu trữ này về máy tính và mở trực tiếp bằng trình duyệt web.
+2. **Chạy thử code C++ ngay lập tức:** Dán code (hoặc bấm **Template**), nhập dữ liệu vào ô **Custom Input** và bấm **Chạy thử** để biên dịch bằng Wandbox.
+3. **Kích hoạt Giám khảo AI:**
+   * Lấy **Gemini API Key (gói Free)** trực tiếp tại [Google AI Studio](https://aistudio.google.com/api-keys) và dán vào thanh cấu hình.
+   * Dán đề bài hoặc tải ảnh đề, chọn chuẩn **C++17 / C++20** rồi nhấn **CHẤM BÀI**.
 
 ---
 
