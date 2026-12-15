@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHẤM BÀI C++ THI HSG — Dark Glassmorphism Bento Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#080B14',
+            panel: '#0F1526',
+            panelAlt: '#162038',
+            borderline: 'rgba(255, 255, 255, 0.08)',
+            primary: '#00D2FF',
+            primaryHover: '#0EA5E9',
+            accent: '#6366F1',
+            success: '#34D399',
+            warning: '#FBBF24',
+            error: '#FB7185',
+            fg: '#F1F5F9',
+            fgMuted: '#94A3B8'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.395.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #080B14;
+      color: #F1F5F9;
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(14, 165, 233, 0.14), transparent 36%),
+        radial-gradient(circle at 92% 14%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 75% 88%, rgba(0, 210, 255, 0.08), transparent 42%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    code, pre, textarea.code-font, .CodeMirror, .CodeMirror pre {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    }
+
+    /* GPU-friendly Bento panels (avoid nested backdrop-filter blur lag during streaming) */
+    .bento-card {
+      background: linear-gradient(145deg, rgba(20, 26, 44, 0.94), rgba(15, 20, 36, 0.92));
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 8px 28px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(0, 210, 255, 0.22);
+    }
+
+    .bento-inner {
+      background: rgba(15, 20, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .cyan-indigo-gradient {
+      background: linear-gradient(135deg, #00D2FF 0%, #6366F1 100%);
+    }
+
+    .cyan-indigo-text {
+      background: linear-gradient(135deg, #00D2FF 0%, #818CF8 55%, #6366F1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #00D2FF 0%, #6366F1 100%);
+      box-shadow: 0 6px 24px rgba(0, 210, 255, 0.22), 0 4px 16px rgba(99, 102, 241, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-primary-glow:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(0, 210, 255, 0.35), 0 6px 22px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .pill-ac {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+
+    .pill-err {
+      background: rgba(244, 63, 94, 0.15);
+      color: #FB7185;
+      border: 1px solid rgba(251, 113, 133, 0.32);
+    }
+
+    .segmented-pill-bar {
+      background: rgba(15, 20, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 9999px;
+      padding: 4px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080B14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #00D2FF, #6366F1);
+    }
+
+    .CodeMirror {
+      height: 100%;
+      min-height: 220px;
+      background-color: #0B0F19 !important;
+      color: #F1F5F9 !important;
+      font-size: 13px;
+      line-height: 1.55;
+      border-radius: 14px;
+    }
+    .CodeMirror-gutters {
+      background-color: #0E1424 !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #64748B !important;
+    }
+    .CodeMirror-linenumber {
+      color: #64748B !important;
+      padding: 0 10px 0 8px;
+    }
+    .CodeMirror-cursor {
+      border-left: 2px solid #00D2FF !important;
+    }
+    .CodeMirror-selected {
+      background: rgba(0, 210, 255, 0.2) !important;
+    }
+
+    .markdown-body {
+      color: #F1F5F9;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      word-wrap: break-word;
+    }
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4 {
+      color: #F8FAFC;
+      font-weight: 700;
+      margin-top: 1.35rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .markdown-body h2 {
+      font-size: 1.12rem;
+      color: #00D2FF;
+    }
+    .markdown-body h3 {
+      font-size: 1.02rem;
+      color: #A5B4FC;
+      border-bottom: none;
+      margin-top: 1.1rem;
+      margin-bottom: 0.45rem;
+    }
+    .markdown-body p {
+      margin-top: 0;
+      margin-bottom: 0.85rem;
+    }
+    .markdown-body ul,
+    .markdown-body ol {
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      padding-left: 1.5rem;
+    }
+    .markdown-body ul {
+      list-style-type: disc;
+    }
+    .markdown-body ol {
+      list-style-type: decimal;
+    }
+    .markdown-body li {
+      margin-bottom: 0.38rem;
+    }
+    .markdown-body blockquote {
+      border-left: 3px solid #00D2FF;
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.08), rgba(99, 102, 241, 0.04));
+      padding: 0.7rem 1rem;
+      margin: 0.9rem 0;
+      border-radius: 0 12px 12px 0;
+      color: #E2E8F0;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.86rem;
+      display: block;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .markdown-body th,
+    .markdown-body td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+    }
+    .markdown-body th {
+      background: rgba(22, 32, 56, 0.95);
+      color: #F8FAFC;
+      font-weight: 600;
+    }
+    .markdown-body tr:nth-child(even) td {
+      background: rgba(15, 21, 38, 0.65);
+    }
+    .markdown-body :not(pre) > code {
+      background: rgba(0, 210, 255, 0.12);
+      color: #67E8F9;
+      border: 1px solid rgba(0, 210, 255, 0.22);
+      padding: 0.14rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.85em;
+    }
+    .markdown-body .code-block-wrapper {
+      position: relative;
+      margin: 1rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      background: #0B0F19;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .markdown-body .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.85rem;
+      background: rgba(22, 32, 56, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.74rem;
+      color: #94A3B8;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .markdown-body pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      background: #0B0F19 !important;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .markdown-body pre code {
+      background: transparent !important;
+      padding: 0 !important;
+      color: inherit;
+    }
+
+    @keyframes pulseBar {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(320%); }
+    }
+    .animate-progress-bar {
+      width: 42%;
+      background: linear-gradient(90deg, #00D2FF, #6366F1);
+      animation: pulseBar 1.5s ease-in-out infinite;
+    }
+      @keyframes spinOnce { to { transform: rotate(360deg); } }
+    #refreshModelsBtn.is-loading svg { animation: spinOnce 0.9s linear infinite; }
+  </style>
+</head>
+<body class="bg-canvas text-fg min-h-screen flex flex-col selection:bg-cyan-400/25 selection:text-white">
+  <div class="ambient-layer" aria-hidden="true"></div>
+
+  <div class="app-shell flex-1 flex flex-col">
+    <!-- TOP HEADER BAR -->
+    <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-2">
+      <div class="max-w-[1680px] mx-auto bento-card px-4 sm:px-5 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl cyan-indigo-gradient p-[1px] shrink-0 shadow-lg shadow-cyan-500/15">
+              <div class="w-full h-full rounded-2xl bg-[#0B0F19] flex items-center justify-center text-cyan-300">
+                <i data-lucide="terminal-square" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight cyan-indigo-text">
+                  CHẤM BÀI C++ THI HSG
+                </h1>
+                <span class="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full pill-ac">
+                  SSE STREAM
+                </span>
+                <span class="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+                  FREE TIER
+                </span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-fgMuted truncate">
+                Phân tích Subtask &amp; thuật toán HSG / Chuyên Tin, dò lỗi biên &amp; độ phức tạp Big-O qua Gemini API
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="segmented-pill-bar flex flex-wrap items-center gap-1.5">
+              <div class="flex items-center gap-1.5 pl-2.5 pr-1">
+                <i data-lucide="cpu" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                <select
+                  id="modelSelect"
+                  aria-label="Chọn Model Gemini Free"
+                  class="bg-transparent hover:bg-white/5 focus:outline-none rounded-full px-2 py-1 text-xs font-mono text-fg max-w-[190px] sm:max-w-[230px] cursor-pointer"
+                ></select>
+                <button
+                  id="refreshModelsBtn"
+                  type="button"
+                  title="Làm mới danh sách Model"
+                  aria-label="Làm mới danh sách Model"
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-cyan-300 cursor-pointer transition"
+                ><i data-lucide="refresh-cw" class="w-3 h-3"></i></button>
+              </div>
+
+              <label
+                for="deepThinkCheckbox"
+                title="Bật suy luận sâu (thinkingBudget: 2048); mặc định tắt (0) để nhả chữ nhanh sau 1-2s"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-fg cursor-pointer select-none transition"
+              >
+                <input
+                  id="deepThinkCheckbox"
+                  type="checkbox"
+                  class="w-3.5 h-3.5 accent-cyan-400 rounded cursor-pointer"
+                >
+                <span>Chấm kỹ</span>
+              </label>
+
+              <label
+                for="genTestCheckbox"
+                title="Yêu cầu AI kèm code C++ ngắn sinh test ngẫu nhiên & test biên"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-fg cursor-pointer select-none transition"
+              >
+                <input
+                  id="genTestCheckbox"
+                  type="checkbox"
+                  class="w-3.5 h-3.5 accent-cyan-400 rounded cursor-pointer"
+                >
+                <span>Sinh test</span>
+              </label>
+
+              <button
+                id="toggleApiAccordionBtn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="apiAccordionBody"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-semibold text-cyan-300 transition cursor-pointer"
+              >
+                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                <span id="apiSavedBadge" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]" title="Đã có API Key trong localStorage"></span>
+                <span>API Key</span>
+                <i id="apiAccordionChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+              </button>
+
+              <button
+                id="toggleHistoryBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-fg transition cursor-pointer"
+                title="Xem lịch sử chấm bài đã lưu trên trình duyệt"
+              >
+                <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Lịch sử</span>
+                <span id="historyCountBadge" class="font-mono text-[11px] text-cyan-300">(0)</span>
+              </button>
+            </div>
+
+            <span id="statusIndicator" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full pill-ac text-xs font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34D399]"></span>
+              <span>Sẵn sàng</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="apiAccordionBody" class="hidden pt-2.5 border-t border-white/[0.08] space-y-2.5">
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3 items-start">
+            <div>
+              <label for="apiKeyInput" class="block text-[11px] font-medium text-fgMuted mb-1.5">
+                Gemini API Key <span class="text-rose-400">*</span> (gửi qua header <code class="font-mono text-cyan-300">x-goog-api-key</code>)
+              </label>
+              <div class="flex items-stretch gap-1.5">
+                <input
+                  id="apiKeyInput"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Nhập Gemini API Key (tài khoản Free trên Google AI Studio)..."
+                  class="flex-1 min-w-0 bento-inner focus:border-cyan-400/60 focus:outline-none rounded-xl px-3 py-2 text-xs font-mono text-fg placeholder:text-fgMuted/60"
+                >
+                <button
+                  id="toggleApiKeyBtn"
+                  type="button"
+                  title="Hiện / Ẩn API Key"
+                  aria-label="Hiện hoặc ẩn API Key"
+                  class="px-3 bento-inner hover:bg-white/10 text-fgMuted hover:text-fg transition flex items-center justify-center cursor-pointer"
+                >
+                  <i id="toggleApiKeyIcon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  id="clearApiKeyBtn"
+                  type="button"
+                  title="Xóa API Key khỏi ô nhập và localStorage"
+                  aria-label="Xóa API Key"
+                  class="px-3 bento-inner hover:bg-rose-500/15 hover:border-rose-400/40 text-fgMuted hover:text-rose-300 transition flex items-center justify-center cursor-pointer"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2 p-2.5 rounded-xl pill-warn text-[11px] leading-snug max-w-md">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+              <span>
+                API Key lưu trong <code class="font-mono">localStorage</code> trên trình duyệt cá nhân. Gói Free có giới hạn RPM/TPM/RPD riêng cho từng model.
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fgMuted">
+            <p id="modelNote" class="leading-snug"></p>
+            <p id="thinkingModeDesc" class="leading-snug"></p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BENTO WORKSPACE -->
+    <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-6 pt-1 pb-5 grid grid-cols-1 lg:grid-cols-[42%_58%] gap-4 items-stretch">
+      <!-- LEFT COLUMN (42%) -->
+      <section
+        aria-label="Khu vực nhập dữ liệu và cấu hình"
+        class="flex flex-col gap-3.5 lg:h-[calc(100vh-6.3rem)] overflow-hidden"
+      >
+        <div class="bento-card p-4 flex flex-col gap-2.5 lg:basis-[34%] lg:min-h-[165px] overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              </span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-fg">Đề bài &amp; Ràng buộc</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label
+                for="problemFileInput"
+                title="Đính kèm file (.txt, .md, .png, .jpg, .jpeg, .webp, .pdf — tối đa 15MB)"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-semibold text-cyan-300 cursor-pointer transition"
+              >
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                <span>File đề</span>
+                <input
+                  id="problemFileInput"
+                  type="file"
+                  accept=".txt,.md,.png,.jpg,.jpeg,.webp,.pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp,application/pdf"
+                  class="sr-only"
+                >
+              </label>
+
+              <button
+                id="clearProblemBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/35 text-[11px] text-fgMuted hover:text-rose-300 transition cursor-pointer"
+              >
+                <i data-lucide="x-circle" class="w-3 h-3"></i>
+                <span>Xóa</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="problemTextarea"
+            placeholder="Dán đề bài HSG Tin học (tiếng Việt, giới hạn N, Subtask, Time/Memory limit)..."
+            class="flex-1 min-h-[76px] w-full bg-[#0B0F19] border border-white/[0.08] focus:border-cyan-400/60 focus:outline-none rounded-[14px] p-3 text-xs text-fg placeholder:text-fgMuted/60 leading-relaxed resize-none shadow-inner"
+          ></textarea>
+
+          <div id="attachedFileCard" class="hidden bento-inner p-2.5 space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i id="attachedFileIcon" data-lucide="file" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+                <div class="min-w-0">
+                  <p id="attachedFileName" class="text-xs font-mono font-medium text-fg truncate"></p>
+                  <p id="attachedFileMeta" class="text-[10px] text-fgMuted"></p>
+                </div>
+              </div>
+              <button
+                id="removeFileBtn"
+                type="button"
+                title="Xóa file đính kèm"
+                class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-[11px] text-fgMuted hover:text-rose-300 transition shrink-0 cursor-pointer"
+              >
+                Xóa file
+              </button>
+            </div>
+            <div id="imagePreviewContainer" class="hidden">
+              <img
+                id="imagePreviewEl"
+                alt="Xem trước ảnh đề bài"
+                class="max-h-32 w-auto rounded-xl border border-white/10 object-contain bg-[#080B14] mx-auto"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card p-4 flex flex-col gap-2.5 lg:basis-[66%] lg:min-h-[250px] overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+              </span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-fg">Mã nguồn C++</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button
+                id="insertTemplateBtn"
+                type="button"
+                title="Chèn khung code chuẩn thi HSG (#include <bits/stdc++.h>, long long, I/O nhanh)"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-[11px] font-medium text-cyan-300 transition cursor-pointer"
+              >
+                <i data-lucide="file-plus-2" class="w-3 h-3"></i>
+                <span>Template</span>
+              </button>
+
+              <label
+                for="cppFileInput"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] text-fg cursor-pointer transition"
+              >
+                <i data-lucide="file-code" class="w-3 h-3 text-cyan-300"></i>
+                <span>.cpp (UTF-8)</span>
+                <input
+                  id="cppFileInput"
+                  type="file"
+                  accept=".cpp,.cc,.cxx,.h,.hpp,.txt,text/plain"
+                  class="sr-only"
+                >
+              </label>
+
+              <button
+                id="clearCodeBtn"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/35 text-[11px] text-fgMuted hover:text-rose-300 transition cursor-pointer"
+              >
+                <i data-lucide="eraser" class="w-3 h-3"></i>
+                <span>Clear</span>
+              </button>
+
+              <div class="segmented-pill-bar !p-0.5 flex items-center">
+                <select
+                  id="cppStandardSelect"
+                  aria-label="Chuẩn C++"
+                  class="bg-transparent focus:outline-none rounded-full px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cyan-300 cursor-pointer"
+                >
+                  <option value="C++17" class="bg-[#0F1526] text-fg" selected>C++17</option>
+                  <option value="C++20" class="bg-[#0F1526] text-fg">C++20</option>
+                </select>
+              </div>
+
+              <span id="lineCountBadge" class="font-mono text-[11px] text-fgMuted bg-white/[0.04] px-2.5 py-1 rounded-full border border-white/10">
+                0 dòng
+              </span>
+            </div>
+          </div>
+
+          <div id="lintBadges" class="hidden flex-wrap gap-1.5 px-1 font-mono text-[10px] shrink-0"></div>
+
+          <div class="flex-1 min-h-0 border border-white/[0.08] focus-within:border-cyan-400/50 rounded-[14px] overflow-hidden bg-[#0B0F19]">
+            <textarea id="cppCodeTextarea" aria-label="Trình soạn thảo mã nguồn C++"></textarea>
+          </div>
+        </div>
+
+        <div class="shrink-0 flex items-center gap-2.5">
+          <button
+            id="gradeBtn"
+            type="button"
+            class="flex-1 py-3 px-5 rounded-[16px] btn-primary-glow disabled:opacity-50 disabled:cursor-not-allowed text-[#060913] font-extrabold text-sm tracking-wide transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="gavel" class="w-4 h-4"></i>
+            <span id="gradeBtnText">CHẤM BÀI</span>
+          </button>
+
+          <button
+            id="cancelBtn"
+            type="button"
+            class="hidden py-3 px-4 rounded-[16px] pill-err hover:brightness-110 font-semibold text-sm transition items-center justify-center gap-1.5 cursor-pointer"
+            title="Hủy yêu cầu đang chấm"
+          >
+            <i data-lucide="square" class="w-4 h-4"></i>
+            <span>Hủy</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (58%) -->
+      <section
+        aria-label="Kết quả chấm bài từ Giám khảo AI"
+        class="bento-card p-4 sm:p-5 space-y-4 lg:h-[calc(100vh-6.3rem)] lg:overflow-y-auto"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </span>
+            <h2 id="rightPaneTitle" class="text-sm sm:text-base font-bold uppercase tracking-wider text-fg">
+              Kết Quả Chấm Thi HSG
+            </h2>
+          </div>
+
+          <div id="resultActions" class="hidden flex flex-wrap items-center gap-2">
+            <button
+              id="copySampleCodeBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/40 text-xs font-medium text-fg transition cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Copy Code</span>
+            </button>
+
+            <button
+              id="copyAllBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-xs font-medium text-fg transition cursor-pointer"
+            >
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-cyan-300"></i>
+              <span>Copy All</span>
+            </button>
+
+            <button
+              id="exportMdBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-xs font-medium text-fg transition cursor-pointer"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>Export Markdown</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="historyPanel" class="hidden bento-inner p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Lịch sử chấm bài gần đây (localStorage)</h3>
+              <p class="text-[11px] text-fgMuted">Mở lại kết quả đã lưu không tốn lượt gọi API gói Free.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="clearHistoryBtn"
+                type="button"
+                class="px-3 py-1 rounded-full pill-err text-[11px] font-medium transition cursor-pointer"
+              >
+                Xóa lịch sử
+              </button>
+              <button
+                id="closeHistoryBtn"
+                type="button"
+                class="px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-fg transition cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+          <div id="historyListContainer" class="space-y-2 max-h-[65vh] overflow-y-auto"></div>
+        </div>
+
+        <div id="scoreSummaryBanner" class="hidden space-y-3">
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="bento-inner p-3 flex items-center gap-3">
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                  <defs>
+                    <linearGradient id="hsgScoreRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#00D2FF" />
+                      <stop offset="100%" stop-color="#6366F1" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" />
+                  <circle
+                    id="scoreGaugeCircle"
+                    cx="28"
+                    cy="28"
+                    r="22"
+                    fill="none"
+                    stroke="url(#hsgScoreRingGrad)"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    stroke-dasharray="138.23"
+                    stroke-dashoffset="138.23"
+                  />
+                </svg>
+                <span id="extractedScoreText" class="absolute text-xs font-mono font-extrabold text-fg">—/10</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-fgMuted">Điểm ước lượng</div>
+                <span id="extractedVerdictBadge" class="inline-block mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-ac truncate max-w-full">
+                  Đánh giá phân tích
+                </span>
+              </div>
+            </div>
+
+            <div class="bento-inner p-3 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-fgMuted">Độ phức tạp Big-O</span>
+              <span id="kpiBigO" class="text-lg font-mono font-bold cyan-indigo-text truncate mt-1">O(N)</span>
+              <span class="text-[10px] text-fgMuted">Phân tích tĩnh</span>
+            </div>
+
+            <div class="bento-inner p-3 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-fgMuted">Dự đoán trình chấm</span>
+              <div class="mt-1">
+                <span id="kpiVerdict" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full pill-ac">
+                  Khả năng AC
+                </span>
+              </div>
+              <span class="text-[10px] text-fgMuted">Chưa chạy OJ thật</span>
+            </div>
+
+            <div class="bento-inner p-3 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-fgMuted">Tốc độ AI / Stream</span>
+              <span id="kpiSpeed" class="text-sm font-mono font-bold text-cyan-300 truncate mt-1">— ms</span>
+              <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden mt-1">
+                <div class="h-full w-4/5 rounded-full cyan-indigo-gradient"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-fgMuted leading-relaxed px-1">
+            Điểm số và nhận định được suy luận từ mã nguồn và đề bài (chưa chạy compiler/test thực tế trên Online Judge). Hãy kiểm tra kỹ <strong>Phần 2</strong> và <strong>Phần 3</strong>.
+          </p>
+        </div>
+
+        <div id="loadingBox" class="hidden bento-inner border-cyan-400/40 p-5 space-y-3.5">
+          <div class="flex items-center gap-3.5">
+            <div class="w-7 h-7 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin shrink-0"></div>
+            <div>
+              <p class="text-sm font-semibold text-fg">Giám khảo AI đang phân tích bài làm...</p>
+              <p id="loadingElapsedText" class="text-xs font-mono text-fgMuted mt-0.5">
+                Đang kết nối luồng streamGenerateContent (0s)...
+              </p>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+            <div class="h-full rounded-full animate-progress-bar"></div>
+          </div>
+        </div>
+
+        <div id="errorBox" class="hidden rounded-[16px] pill-err p-4 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="alert-octagon" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+            <div class="space-y-1 min-w-0 flex-1">
+              <h3 id="errorTitle" class="text-sm font-bold text-rose-300">Lỗi xử lý</h3>
+              <p id="errorMessage" class="text-xs sm:text-sm text-fg leading-relaxed whitespace-pre-line"></p>
+              <p id="errorHint" class="text-xs text-amber-200/90 pt-1"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="emptyStateBox" class="bento-inner border-dashed border-white/15 p-8 text-center space-y-3.5">
+          <div class="w-12 h-12 rounded-2xl cyan-indigo-gradient p-[1px] mx-auto">
+            <div class="w-full h-full rounded-2xl bg-[#0B0F19] flex items-center justify-center text-cyan-300">
+              <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-fg">Chưa có kết quả chấm bài</h3>
+          <p class="text-xs sm:text-sm text-fgMuted max-w-lg mx-auto leading-relaxed">
+            Nhập Gemini API Key (gói Free), dán đề bài hoặc tải file đề, nhập/tải code <code class="font-mono text-cyan-300">.cpp</code>, chọn chuẩn C++17/C++20 rồi nhấn <strong class="text-fg">CHẤM BÀI</strong>.
+          </p>
+          <div class="pt-2 grid grid-cols-2 sm:grid-cols-5 gap-2.5 max-w-3xl mx-auto text-xs font-medium text-fgMuted">
+            <div class="bento-inner p-2.5">1. Điểm &amp; Subtask</div>
+            <div class="bento-inner p-2.5">2. Bắt lỗi &amp; Test biên</div>
+            <div class="bento-inner p-2.5">3. Độ phức tạp Big-O</div>
+            <div class="bento-inner p-2.5">4. Code chuẩn 10/10</div>
+            <div class="bento-inner p-2.5">5. Sinh Test &amp; Ôn tập</div>
+          </div>
+        </div>
+
+        <!-- Live Stream Box (fast raw text + throttled preview every 100ms via rAF) -->
+        <div id="streamLiveBox" class="hidden bento-inner border-cyan-400/35 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-cyan-300 pb-2 border-b border-white/[0.08]">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span>Đang nhận luồng phản hồi trực tiếp (SSE)...</span>
+            </span>
+            <span id="streamCharsCount" class="text-fgMuted">0 ký tự</span>
+          </div>
+          <pre id="streamRawPreview" class="text-xs font-mono text-fg whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto leading-relaxed"></pre>
+        </div>
+
+        <!-- Detailed Markdown Content (parsed & highlighted after stream completes) -->
+        <div id="markdownOutput" class="hidden markdown-body bento-inner p-4 sm:p-5"></div>
+      </section>
+    </main>
+  </div>
+
+  <div
+    id="toastEl"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl bento-card border-cyan-400/40 text-xs sm:text-sm font-medium text-fg shadow-2xl"
+  ></div>
+
+  <script>
+    const GEMINI_MODELS = [
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Mặc định • Cân bằng & Chuẩn xác)', note: 'Cân bằng tốc độ và độ chính xác; hỗ trợ thinkingConfig.' },
+      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Mới • Suy luận thuật toán sâu)', note: 'Suy luận thuật toán sâu; hỗ trợ thinkingConfig.' },
+      { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash (Nhanh • Tiết kiệm token)', note: 'Nhanh, tiết kiệm token; hỗ trợ thinkingConfig.' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Siêu tốc • Hạn mức cao)', note: 'Siêu tốc, hạn mức cao; hỗ trợ thinkingConfig.' },
+      { id: 'gemma-4', label: 'Gemma 4 (Free hoàn toàn • Open Model)', note: 'Open model; không gửi thinkingConfig, hướng dẫn được gộp vào prompt.' },
+      { id: 'gemma-3-27b-it', label: 'Gemma 3 27B IT (Free hoàn toàn)', note: 'Không gửi thinkingConfig, hướng dẫn được gộp vào prompt.' }
+    ];
+
+    const CPP_HSG_TEMPLATE = `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    // freopen("BAI.INP", "r", stdin);
+    // freopen("BAI.OUT", "w", stdout);
+
+    long long n;
+    if (!(cin >> n)) return 0;
+
+    return 0;
+}
+`;
+
+    const DEFAULT_MODEL_ID = GEMINI_MODELS[0].id;
+    const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+    const REQUEST_TIMEOUT_MS = 120000;
+    const MAX_FILE_BYTES = 15 * 1024 * 1024;
+    const RATE_LIMIT_COOLDOWN_SEC = 30;
+    const FALLBACK_CHAIN = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+    const MAX_HISTORY_ITEMS = 15;
+    const STREAM_RENDER_INTERVAL_MS = 100;
+
+    const STORAGE_KEYS = {
+      apiKey: 'hsg_cpp_grader_gemini_api_key_v1',
+      model: 'hsg_cpp_grader_gemini_model_v1',
+      cppStd: 'hsg_cpp_grader_cpp_std_v1',
+      deepThink: 'hsg_cpp_grader_deep_think_v1',
+      genTest: 'hsg_cpp_grader_gen_test_v1',
+      history: 'hsg_cpp_grader_history_v1'
+    };
+
+    const ALLOWED_TEXT_EXTS = ['.txt', '.md'];
+    const ALLOWED_BINARY_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'application/pdf']);
+
+    const appState = {
+      attachedFile: null,
+      rawMarkdownResult: '',
+      sampleCppCode: '',
+      historyItems: [],
+      isSubmitting: false,
+      abortController: null,
+      loadingTimerId: null,
+      loadingStartTime: 0,
+      cooldownTimerId: null,
+      cooldownRemaining: 0,
+      toastTimerId: null,
+      lastMs: null,
+      gradeStart: 0
+    };
+
+    let cmEditor = null;
+
+    const dom = {
+      toggleApiAccordionBtn: document.getElementById('toggleApiAccordionBtn'),
+      apiAccordionBody: document.getElementById('apiAccordionBody'),
+      apiAccordionChevron: document.getElementById('apiAccordionChevron'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      toggleApiKeyBtn: document.getElementById('toggleApiKeyBtn'),
+      toggleApiKeyIcon: document.getElementById('toggleApiKeyIcon'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+      apiSavedBadge: document.getElementById('apiSavedBadge'),
+      modelSelect: document.getElementById('modelSelect'),
+      refreshModelsBtn: document.getElementById('refreshModelsBtn'),
+      modelNote: document.getElementById('modelNote'),
+      deepThinkCheckbox: document.getElementById('deepThinkCheckbox'),
+      genTestCheckbox: document.getElementById('genTestCheckbox'),
+      thinkingModeDesc: document.getElementById('thinkingModeDesc'),
+      problemTextarea: document.getElementById('problemTextarea'),
+      clearProblemBtn: document.getElementById('clearProblemBtn'),
+      problemFileInput: document.getElementById('problemFileInput'),
+      attachedFileCard: document.getElementById('attachedFileCard'),
+      attachedFileIcon: document.getElementById('attachedFileIcon'),
+      attachedFileName: document.getElementById('attachedFileName'),
+      attachedFileMeta: document.getElementById('attachedFileMeta'),
+      removeFileBtn: document.getElementById('removeFileBtn'),
+      imagePreviewContainer: document.getElementById('imagePreviewContainer'),
+      imagePreviewEl: document.getElementById('imagePreviewEl'),
+      insertTemplateBtn: document.getElementById('insertTemplateBtn'),
+      cppStandardSelect: document.getElementById('cppStandardSelect'),
+      cppFileInput: document.getElementById('cppFileInput'),
+      clearCodeBtn: document.getElementById('clearCodeBtn'),
+      lineCountBadge: document.getElementById('lineCountBadge'),
+      lintBadges: document.getElementById('lintBadges'),
+      cppCodeTextarea: document.getElementById('cppCodeTextarea'),
+      gradeBtn: document.getElementById('gradeBtn'),
+      gradeBtnText: document.getElementById('gradeBtnText'),
+      cancelBtn: document.getElementById('cancelBtn'),
+      toggleHistoryBtn: document.getElementById('toggleHistoryBtn'),
+      historyCountBadge: document.getElementById('historyCountBadge'),
+      historyPanel: document.getElementById('historyPanel'),
+      historyListContainer: document.getElementById('historyListContainer'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+      statusIndicator: document.getElementById('statusIndicator'),
+      resultActions: document.getElementById('resultActions'),
+      copySampleCodeBtn: document.getElementById('copySampleCodeBtn'),
+      copyAllBtn: document.getElementById('copyAllBtn'),
+      exportMdBtn: document.getElementById('exportMdBtn'),
+      scoreSummaryBanner: document.getElementById('scoreSummaryBanner'),
+      extractedScoreText: document.getElementById('extractedScoreText'),
+      extractedVerdictBadge: document.getElementById('extractedVerdictBadge'),
+      scoreGaugeCircle: document.getElementById('scoreGaugeCircle'),
+      kpiBigO: document.getElementById('kpiBigO'),
+      kpiVerdict: document.getElementById('kpiVerdict'),
+      kpiSpeed: document.getElementById('kpiSpeed'),
+      loadingBox: document.getElementById('loadingBox'),
+      loadingElapsedText: document.getElementById('loadingElapsedText'),
+      errorBox: document.getElementById('errorBox'),
+      errorTitle: document.getElementById('errorTitle'),
+      errorMessage: document.getElementById('errorMessage'),
+      errorHint: document.getElementById('errorHint'),
+      emptyStateBox: document.getElementById('emptyStateBox'),
+      streamLiveBox: document.getElementById('streamLiveBox'),
+      streamCharsCount: document.getElementById('streamCharsCount'),
+      streamRawPreview: document.getElementById('streamRawPreview'),
+      markdownOutput: document.getElementById('markdownOutput'),
+      toastEl: document.getElementById('toastEl')
+    };
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      clearTimeout(appState.toastTimerId);
+      dom.toastEl.textContent = message;
+      dom.toastEl.classList.remove('hidden', 'border-cyan-400/40', 'border-emerald-400/50', 'border-rose-400/50');
+      const cls = type === 'success' ? 'border-emerald-400/50' : type === 'error' ? 'border-rose-400/50' : 'border-cyan-400/40';
+      dom.toastEl.classList.add(cls);
+      appState.toastTimerId = setTimeout(() => dom.toastEl.classList.add('hidden'), 2600);
+    }
+
+    function setSystemStatus(label, dotColorClass) {
+      dom.statusIndicator.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColorClass}"></span><span>${escapeHtml(label)}</span>`;
+    }
+
+    function populateModelSelect() {
+      dom.modelSelect.innerHTML = GEMINI_MODELS.map(
+        (m) => `<option value="${escapeHtml(m.id)}" class="bg-[#0F1526] text-fg">${escapeHtml(m.label)}</option>`
+      ).join('');
+      dom.modelSelect.value = DEFAULT_MODEL_ID;
+      updateModelNote();
+    }
+
+    function renderModelOptions(ids, preferredId) {
+      dom.modelSelect.innerHTML = ids.map((id) => {
+        const found = GEMINI_MODELS.find((m) => m.id === id);
+        return `<option value="${escapeHtml(id)}" class="bg-[#0F1526] text-fg">${escapeHtml(found ? found.label : id)}</option>`;
+      }).join('');
+      dom.modelSelect.value = ids.includes(preferredId) ? preferredId : ids[0];
+      updateModelNote();
+    }
+
+    let modelRefreshTimer = null;
+    async function refreshModelList(silent = false) {
+      const apiKey = dom.apiKeyInput.value.trim();
+      if (!apiKey) {
+        if (!silent) {
+          setApiAccordionOpen(true);
+          showToast('Nhập Gemini API Key trước khi làm mới danh sách Model.', 'error');
+          dom.apiKeyInput.focus();
+        }
+        return;
+      }
+      if (dom.refreshModelsBtn.classList.contains('is-loading')) return;
+      dom.refreshModelsBtn.classList.add('is-loading');
+      dom.refreshModelsBtn.disabled = true;
+      try {
+        const ids = [];
+        let token = '';
+        let guard = 0;
+        do {
+          const url = `${GEMINI_API_BASE}?pageSize=1000${token ? `&pageToken=${encodeURIComponent(token)}` : ''}`;
+          const res = await fetch(url, { headers: { 'x-goog-api-key': apiKey } });
+          if (!res.ok) {
+            const e = new Error(res.status === 400 || res.status === 401 || res.status === 403
+              ? 'API Key không hợp lệ hoặc không có quyền.' : `Máy chủ trả về HTTP ${res.status}.`);
+            throw e;
+          }
+          const data = await res.json();
+          (data.models || []).forEach((m) => {
+            const methods = m.supportedGenerationMethods || [];
+            const id = String(m.name || '').replace(/^models\//, '');
+            if (methods.includes('generateContent') && /^(gemini|gemma)-/i.test(id) && !/(tts|image|embedding|native-audio|live|aqa)/i.test(id)) ids.push(id);
+          });
+          token = data.nextPageToken || '';
+          guard += 1;
+        } while (token && guard < 10);
+
+        if (!ids.length) throw new Error('Tài khoản không có model nào hỗ trợ generateContent.');
+        const curated = GEMINI_MODELS.map((m) => m.id).filter((id) => ids.includes(id));
+        const others = [...new Set(ids)].filter((id) => !curated.includes(id)).sort();
+        let saved = '';
+        try { saved = localStorage.getItem(STORAGE_KEYS.model) || ''; } catch (_) {}
+        renderModelOptions([...curated, ...others], saved || dom.modelSelect.value);
+        savePref(STORAGE_KEYS.model, dom.modelSelect.value);
+        showToast(`Đã tải ${curated.length + others.length} model dùng được.`, 'success');
+      } catch (err) {
+        if (!silent) showToast(`Không làm mới được danh sách: ${err.message}`, 'error');
+      } finally {
+        dom.refreshModelsBtn.classList.remove('is-loading');
+        dom.refreshModelsBtn.disabled = false;
+      }
+    }
+
+    function updateModelNote() {
+      const selectedId = dom.modelSelect.value;
+      const found = GEMINI_MODELS.find((m) => m.id === selectedId);
+      const extra = found ? found.note : 'Model Free tùy chọn.';
+      dom.modelNote.innerHTML = `Stream: <code class="text-cyan-300">v1beta/models/${escapeHtml(selectedId)}:streamGenerateContent?alt=sse</code>. ${escapeHtml(extra)}`;
+    }
+
+    function updateThinkingModeDescription() {
+      const isDeep = dom.deepThinkCheckbox.checked;
+      dom.thinkingModeDesc.innerHTML = isDeep
+        ? `<strong>Chấm kỹ</strong> bật: <code class="font-mono text-cyan-300">thinkingBudget: 2048</code> (Gemini); Gemma/model cũ tự bỏ qua nếu không hỗ trợ.`
+        : `<strong>Chấm nhanh</strong> (mặc định): <code class="font-mono text-emerald-300">thinkingBudget: 0</code> để nhả chữ nhanh sau 1–2s.`;
+    }
+
+    function setApiAccordionOpen(isOpen) {
+      dom.apiAccordionBody.classList.toggle('hidden', !isOpen);
+      dom.toggleApiAccordionBtn.setAttribute('aria-expanded', String(isOpen));
+      dom.apiAccordionChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function savePref(key, val) {
+      try {
+        if (val === null || val === undefined || val === '') localStorage.removeItem(key);
+        else localStorage.setItem(key, String(val));
+      } catch (_) {}
+    }
+
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.history);
+        const parsed = raw ? JSON.parse(raw) : [];
+        appState.historyItems = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        appState.historyItems = [];
+      }
+      renderHistoryBadgeAndList();
+    }
+
+    function saveHistoryToStorage() {
+      savePref(STORAGE_KEYS.history, JSON.stringify(appState.historyItems.slice(0, MAX_HISTORY_ITEMS)));
+      renderHistoryBadgeAndList();
+    }
+
+    function extractScoreLabel(markdownText) {
+      const m = markdownText.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
+      return m ? `${m[1].replace(',', '.')}/10` : '—/10';
+    }
+
+    function addToHistory({ modelId, cppStandard, problemText, fileName, cppCode, markdownText }) {
+      const titleSource = problemText.trim() || fileName || 'Bài tập C++ HSG';
+      const firstLine = titleSource.split(/\r?\n/)[0].trim();
+      const title = firstLine.length > 65 ? `${firstLine.slice(0, 62)}...` : firstLine;
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toLocaleString('vi-VN'),
+        title,
+        score: extractScoreLabel(markdownText),
+        modelId,
+        cppStandard,
+        problemText: problemText.slice(0, 2000),
+        cppCode: cppCode.slice(0, 8000),
+        markdownText
+      };
+      appState.historyItems = [entry, ...appState.historyItems].slice(0, MAX_HISTORY_ITEMS);
+      saveHistoryToStorage();
+    }
+
+    function renderHistoryBadgeAndList() {
+      const count = appState.historyItems.length;
+      dom.historyCountBadge.textContent = `(${count})`;
+      if (count === 0) {
+        dom.historyListContainer.innerHTML = `<p class="text-xs text-fgMuted py-3 text-center">Chưa có bản ghi lịch sử nào.</p>`;
+        return;
+      }
+      dom.historyListContainer.innerHTML = appState.historyItems.map((item) => `
+        <div class="bento-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono font-bold text-cyan-300">${escapeHtml(item.score)}</span>
+              <span class="text-[11px] font-mono text-indigo-300">${escapeHtml(item.modelId)}</span>
+              <span class="text-[10px] text-fgMuted">${escapeHtml(item.createdAt)}</span>
+            </div>
+            <p class="text-xs font-medium text-fg truncate">${escapeHtml(item.title)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-history-open="${escapeHtml(item.id)}" class="px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200 transition cursor-pointer">Xem lại</button>
+            <button type="button" data-history-restore-code="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] text-fgMuted hover:text-fg transition cursor-pointer">Nạp code</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setHistoryPanelOpen(open) {
+      dom.historyPanel.classList.toggle('hidden', !open);
+      if (open) renderHistoryBadgeAndList();
+    }
+
+    function restoreSettingsFromStorage() {
+      let hasSavedKey = false;
+      try {
+        const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+        if (savedKey && savedKey.trim()) {
+          dom.apiKeyInput.value = savedKey.trim();
+          dom.apiSavedBadge.classList.remove('hidden');
+          hasSavedKey = true;
+        }
+        const savedModel = localStorage.getItem(STORAGE_KEYS.model);
+        if (savedModel && [...dom.modelSelect.options].some((o) => o.value === savedModel)) {
+          dom.modelSelect.value = savedModel;
+        }
+        const savedCppStd = localStorage.getItem(STORAGE_KEYS.cppStd);
+        if (savedCppStd === 'C++17' || savedCppStd === 'C++20') {
+          dom.cppStandardSelect.value = savedCppStd;
+        }
+        dom.deepThinkCheckbox.checked = localStorage.getItem(STORAGE_KEYS.deepThink) === 'true';
+        dom.genTestCheckbox.checked = localStorage.getItem(STORAGE_KEYS.genTest) === 'true';
+      } catch (_) {}
+
+      updateModelNote();
+      updateThinkingModeDescription();
+      setApiAccordionOpen(!hasSavedKey);
+    }
+
+    function initCodeMirror() {
+      if (!window.CodeMirror) return;
+      cmEditor = CodeMirror.fromTextArea(dom.cppCodeTextarea, {
+        mode: 'text/x-c++src',
+        theme: 'material-darker',
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: false,
+        matchBrackets: true,
+        autoCloseBrackets: false,
+        extraKeys: {
+          Tab: (cm) => cm.somethingSelected() ? cm.indentSelection('add') : cm.replaceSelection('    ', 'end'),
+          'Shift-Tab': (cm) => cm.indentSelection('subtract')
+        }
+      });
+      updateLineAndLint();
+      cmEditor.on('change', updateLineAndLint);
+    }
+
+    function runStaticLint(code) {
+      const w = [];
+      if (/\bendl\b/.test(code)) w.push("Dùng endl -> dùng '\\n' (tránh TLE)");
+      if (/main\s*\([^)]*\)\s*\{[\s\S]*?\b(int|long long|double)\s+\w+\s*\[\s*(\d{7,}|1e[6-9])\s*\]/.test(code)) {
+        w.push('Mảng lớn trong main -> nguy cơ tràn Stack');
+      }
+      if (/\*\s*\w+\s*\*\s*\w+/.test(code) && !/long long/.test(code) && /\bint\b/.test(code)) {
+        w.push('Nhân int*int thiếu long long -> dễ tràn số');
+      }
+      if (!/freopen|ios_base::sync_with_stdio|ios::sync_with_stdio/.test(code) && /\bcin\b/.test(code)) {
+        w.push('Chưa có sync_with_stdio(false) / freopen');
+      }
+      return w;
+    }
+
+    function updateLineAndLint() {
+      if (!cmEditor) return;
+      dom.lineCountBadge.textContent = `${cmEditor.lineCount()} dòng`;
+      const ws = runStaticLint(cmEditor.getValue());
+      if (!ws.length) {
+        dom.lintBadges.classList.add('hidden');
+        dom.lintBadges.innerHTML = '';
+        return;
+      }
+      dom.lintBadges.classList.remove('hidden');
+      dom.lintBadges.classList.add('flex');
+      dom.lintBadges.innerHTML = ws.map((m) => `<span class="px-2.5 py-0.5 rounded-full pill-warn">${escapeHtml(m)}</span>`).join('');
+    }
+
+    function readFileAsUtf8Text(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error(`Không thể đọc file "${file.name}" theo UTF-8.`));
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    function readFileAsBase64Parts(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+          const commaIdx = dataUrl.indexOf(',');
+          if (commaIdx === -1) {
+            reject(new Error(`Dữ liệu Base64 của file "${file.name}" không hợp lệ.`));
+            return;
+          }
+          resolve({ dataUrl, rawBase64: dataUrl.slice(commaIdx + 1).replace(/\s+/g, '') });
+        };
+        reader.onerror = () => reject(new Error(`Không thể mã hóa Base64 cho file "${file.name}".`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function inferMimeType(file) {
+      if (file.type && ALLOWED_BINARY_MIMES.has(file.type)) return file.type;
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      if (lower.endsWith('.pdf')) return 'application/pdf';
+      return '';
+    }
+
+    function renderAttachedFileCard() {
+      const f = appState.attachedFile;
+      if (!f) {
+        dom.attachedFileCard.classList.add('hidden');
+        dom.imagePreviewContainer.classList.add('hidden');
+        dom.imagePreviewEl.removeAttribute('src');
+        return;
+      }
+      dom.attachedFileCard.classList.remove('hidden');
+      dom.attachedFileName.textContent = f.name;
+      dom.attachedFileMeta.textContent = `${formatFileSize(f.size)} • ${f.kind === 'text' ? 'UTF-8' : f.mimeType}`;
+      if (f.kind === 'inline' && f.mimeType.startsWith('image/') && f.dataUrl) {
+        dom.imagePreviewContainer.classList.remove('hidden');
+        dom.imagePreviewEl.src = f.dataUrl;
+        dom.attachedFileIcon.setAttribute('data-lucide', 'image');
+      } else {
+        dom.imagePreviewContainer.classList.add('hidden');
+        dom.imagePreviewEl.removeAttribute('src');
+        dom.attachedFileIcon.setAttribute('data-lucide', f.kind === 'inline' ? 'file-type-2' : 'file-text');
+      }
+      refreshIcons();
+    }
+
+    async function handleProblemFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      hideError();
+
+      if (file.size === 0) return showError('File rỗng', `File "${file.name}" không có nội dung.`);
+      if (file.size > MAX_FILE_BYTES) {
+        return showError('File quá lớn', `File "${file.name}" (${formatFileSize(file.size)}) vượt quá ${formatFileSize(MAX_FILE_BYTES)}.`);
+      }
+
+      try {
+        const lower = file.name.toLowerCase();
+        if (ALLOWED_TEXT_EXTS.some((ext) => lower.endsWith(ext)) || file.type.startsWith('text/')) {
+          appState.attachedFile = {
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || 'text/plain; charset=utf-8',
+            kind: 'text',
+            textContent: await readFileAsUtf8Text(file)
+          };
+        } else {
+          const mimeType = inferMimeType(file);
+          if (!ALLOWED_BINARY_MIMES.has(mimeType)) {
+            return showError('Định dạng không hỗ trợ', `Chỉ hỗ trợ .txt, .md, .png, .jpg, .jpeg, .webp, .pdf.`);
+          }
+          const { dataUrl, rawBase64 } = await readFileAsBase64Parts(file);
+          if (!rawBase64) return showError('Lỗi Base64', `Không mã hóa được "${file.name}".`);
+          appState.attachedFile = { name: file.name, size: file.size, mimeType, kind: 'inline', base64Data: rawBase64, dataUrl };
+        }
+        renderAttachedFileCard();
+        showToast(`Đã tải "${file.name}".`, 'success');
+      } catch (err) {
+        showError('Lỗi đọc file', err.message || 'Không thể đọc file.');
+      }
+    }
+
+    async function handleCppFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      hideError();
+      if (file.size > MAX_FILE_BYTES) {
+        return showError('File code quá lớn', `File "${file.name}" vượt quá ${formatFileSize(MAX_FILE_BYTES)}.`);
+      }
+      try {
+        const text = await readFileAsUtf8Text(file);
+        if (cmEditor) { cmEditor.setValue(text); cmEditor.focus(); }
+        showToast(`Đã tải "${file.name}".`, 'success');
+      } catch (err) {
+        showError('Lỗi đọc file C++', err.message || 'Không thể đọc file C++.');
+      }
+    }
+
+    /* Compact System Prompt with strict test I/O blocks & separated Tab 4 / Tab 5 */
+    function buildSystemInstruction(cppStandard) {
+      return [
+        `Giám khảo HSG Tin học / Chuyên Tin (C++ ${cppStandard}). Chấm bài súc tích, chính xác, tiếng Việt. Không tự nhận chạy compiler/OJ thật; phân biệt rõ lỗi chắc chắn, nguy cơ biên/tràn số/TLE, và giả định.`,
+        `Trình bày đúng 5 mục chính theo đúng tiêu đề cấp 2 (##) dưới đây:`,
+        `## PHẦN 1 – ĐIỂM TỔNG KẾT`,
+        `- Điểm ước lượng dạng X/10 (vd 7.5/10), đánh giá theo Subtask (từ trâu/điểm thành phần tới tối ưu) và thang 10 (Đúng đắn 4, Biên 2, Độ phức tạp 2, Code 1, Chuẩn ${cppStandard} 1).`,
+        `## PHẦN 2 – BẮT LỖI VÀ TEST BIÊN`,
+        `- Lỗi logic/cú pháp, tràn int/long long, chia 0, chỉ số mảng, TLE/MLE.`,
+        `- BẮT BUỘC: Mỗi khi đưa ra test biên hoặc test làm sai code, phải luôn trình bày đầy đủ cả 2 khối code ngay cạnh nhau theo đúng định dạng chuẩn sau (tuyệt đối không bỏ qua Expected Output):`,
+        `**Test Input:**\n\`\`\`text\n(dữ liệu đầu vào)\n\`\`\`\n**Expected Output:**\n\`\`\`text\n(kết quả chuẩn của bài toán)\n\`\`\``,
+        `- Ngay sau cặp khối code đó ghi ngắn gọn **Output code thí sinh** (nếu sai) và **Nguyên nhân**.`,
+        `## PHẦN 3 – PHÂN TÍCH ĐỘ PHỨC TẠP`,
+        `- Nêu Time & Space Big-O hiện tại vs tối ưu theo từng Subtask, đối chiếu giới hạn đề.`,
+        `## PHẦN 4 – CODE MẪU CHUẨN 10/10`,
+        `- CHỈ chứa giải thích ngắn gọn thuật toán chuẩn và duy nhất 1 khối code \`\`\`cpp lời giải ${cppStandard} hoàn chỉnh đạt 10/10 (#include <bits/stdc++.h>, using namespace std;, long long, ios_base::sync_with_stdio(false); cin.tie(NULL);), chú thích tiếng Việt ngắn gọn. Tuyệt đối không đặt code sinh test hay định hướng ôn tập vào phần này.`,
+        `## PHẦN 5 – SINH TEST & ĐỊNH HƯỚNG ÔN TẬP`,
+        `- Trình bày mục **Định hướng ôn tập & Kiến thức cần học tiếp** (chủ đề HSG cần ôn và 1–2 dạng bài luyện thêm).`,
+        `- Nếu chế độ Sinh test C++ được BẬT, trình bày thêm tiểu mục **Code Sinh Test (Generator C++)** kèm 1 khối code \`\`\`cpp (~25–35 dòng, dùng mt19937_64) sinh test biên & ngẫu nhiên.`
+      ].join('\n');
+    }
+
+    function buildUserParts(problemText, attachedFile, cppCode, cppStandard, deepThink, genTest, inlineSystemText = '') {
+      const sections = [];
+      if (inlineSystemText) sections.push(`[HƯỚNG DẪN]\n${inlineSystemText}`);
+      sections.push(`Chế độ: ${deepThink ? 'Chấm kỹ (thinkingBudget: 2048)' : 'Chấm nhanh (thinkingBudget: 0)'} | Chuẩn: ${cppStandard}`);
+      sections.push(`Sinh test C++: ${genTest ? 'BẬT — trong PHẦN 5, thêm tiểu mục Code Sinh Test (Generator C++) với 1 khối ```cpp (~25-35 dòng, mt19937_64) sinh test biên & ngẫu nhiên.' : 'TẮT — trong PHẦN 5 chỉ ghi Định hướng ôn tập & Kiến thức cần học tiếp, không sinh code test.'}`);
+
+      if (problemText.trim()) sections.push(`[ĐỀ BÀI]\n${problemText.trim()}`);
+      if (attachedFile && attachedFile.kind === 'text') {
+        sections.push(`[FILE ĐỀ: ${attachedFile.name}]\n${attachedFile.textContent}`);
+      } else if (attachedFile && attachedFile.kind === 'inline') {
+        sections.push(`[FILE ĐÍNH KÈM: ${attachedFile.name} (${attachedFile.mimeType})]`);
+      } else if (!problemText.trim()) {
+        sections.push('[ĐỀ BÀI]\n(Không có đề bài; chấm theo logic C++ chuẩn HSG và ghi giả định.)');
+      }
+
+      sections.push(`[CODE C++]\n\`\`\`cpp\n${cppCode}\n\`\`\``);
+
+      const parts = [{ text: sections.join('\n\n') }];
+      if (attachedFile && attachedFile.kind === 'inline' && attachedFile.base64Data) {
+        parts.push({ inline_data: { mime_type: attachedFile.mimeType, data: attachedFile.base64Data } });
+      }
+      return parts;
+    }
+
+    function isGemmaModel(modelId) {
+      return /^gemma-/i.test(modelId);
+    }
+
+    function isThinkingUnsupportedModel(modelId) {
+      return !/^gemini-(3|4)/i.test(modelId);
+    }
+
+    function buildGenerationConfig(deepThink, modelId, includeThinkingConfig) {
+      const cfg = { temperature: 0.25 };
+      if (!includeThinkingConfig || isThinkingUnsupportedModel(modelId)) return cfg;
+      cfg.thinkingConfig = { thinkingBudget: deepThink ? 2048 : 0 };
+      return cfg;
+    }
+
+    function startRateLimitCooldown(seconds = RATE_LIMIT_COOLDOWN_SEC) {
+      clearInterval(appState.cooldownTimerId);
+      appState.cooldownRemaining = seconds;
+      const tick = () => {
+        if (appState.cooldownRemaining > 0) {
+          dom.gradeBtn.disabled = true;
+          dom.gradeBtnText.textContent = `CHẤM BÀI (${appState.cooldownRemaining}s)`;
+          appState.cooldownRemaining -= 1;
+        } else {
+          clearInterval(appState.cooldownTimerId);
+          appState.cooldownTimerId = null;
+          if (!appState.isSubmitting) dom.gradeBtn.disabled = false;
+          dom.gradeBtnText.textContent = 'CHẤM BÀI';
+        }
+      };
+      tick();
+      appState.cooldownTimerId = setInterval(tick, 1000);
+    }
+
+    function mapApiErrorToVietnamese(err, modelId, wasTimedOut) {
+      if (wasTimedOut) {
+        return {
+          title: 'Hết thời gian chờ (Timeout)',
+          message: `Yêu cầu tới "${modelId}" vượt quá ${REQUEST_TIMEOUT_MS / 1000}s.`,
+          hint: 'Tắt "Chấm kỹ", rút gọn đề bài hoặc đổi model Free khác.'
+        };
+      }
+      if (err && err.name === 'AbortError') {
+        return { title: 'Đã hủy yêu cầu', message: 'Bạn đã hủy quá trình chấm bài.', hint: 'Nhấn CHẤM BÀI để thử lại.' };
+      }
+      if (!navigator.onLine || (err && /failed to fetch|networkerror|load failed/i.test(err.message || ''))) {
+        return {
+          title: 'Lỗi kết nối mạng',
+          message: 'Không thể kết nối tới Gemini API.',
+          hint: 'Kiểm tra Internet và chạy qua localhost / 127.0.0.1.'
+        };
+      }
+      if (err && typeof err.status === 'number') {
+        const s = err.status;
+        const msg = err.apiMessage || '';
+        if (s === 429) return { title: 'Quá giới hạn lượt gọi (HTTP 429)', message: 'Đang chạm giới hạn gói Free, vui lòng đợi 30 giây rồi bấm lại.', hint: msg || 'Đổi sang model Free khác nếu cần.' };
+        if (s === 400) return { title: 'Yêu cầu không hợp lệ (HTTP 400)', message: msg || 'Kiểm tra lại API Key hoặc định dạng file.', hint: 'Thử đổi model Free khác.' };
+        if (s === 401 || s === 403) return { title: 'Không có quyền / Sai API Key', message: msg || `Không truy cập được "${modelId}".`, hint: 'Kiểm tra API Key trên Google AI Studio.' };
+        if (s === 404) return { title: 'Không tìm thấy model (HTTP 404)', message: msg || `Model "${modelId}" không tồn tại trên v1beta.`, hint: 'Chọn model Free khác.' };
+        if (s >= 500) return { title: `Lỗi máy chủ Gemini (HTTP ${s})`, message: msg || 'Máy chủ tạm thời quá tải.', hint: 'Thử lại sau vài giây hoặc đổi model.' };
+      }
+      return { title: 'Lỗi xử lý luồng', message: (err && err.message) || 'Lỗi không xác định.', hint: 'Kiểm tra API Key và model.' };
+    }
+
+    function processSseEventBlock(eventBlock, onTextDelta) {
+      const dataLines = [];
+      for (const line of eventBlock.split(/\r?\n/)) {
+        if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+      }
+      if (!dataLines.length) return;
+      const raw = dataLines.join('\n').trim();
+      if (!raw || raw === '[DONE]') return;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (_) {
+        const e = new Error('Dữ liệu SSE không phải JSON hợp lệ.');
+        e.isJsonParseError = true;
+        throw e;
+      }
+
+      if (parsed.error) {
+        const e = new Error(parsed.error.message || 'Lỗi từ Gemini stream API.');
+        e.status = parsed.error.code || 500;
+        e.apiMessage = parsed.error.message || '';
+        throw e;
+      }
+
+      const cand = Array.isArray(parsed.candidates) && parsed.candidates[0];
+      if (!cand) return;
+
+      let delta = '';
+      if (cand.content && Array.isArray(cand.content.parts)) {
+        for (const p of cand.content.parts) {
+          if (p && !p.thought && typeof p.text === 'string') delta += p.text;
+        }
+      }
+      if (delta) onTextDelta(delta);
+    }
+
+    async function streamGeminiGenerateContent({
+      apiKey,
+      modelId,
+      systemInstruction,
+      problemText,
+      attachedFile,
+      cppCode,
+      cppStandard,
+      deepThink,
+      genTest,
+      onTextDelta,
+      includeThinkingConfig = true,
+      forceInlineSystem = false
+    }) {
+      const url = `${GEMINI_API_BASE}/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse`;
+      const controller = new AbortController();
+      appState.abortController = controller;
+
+      let timedOut = false;
+      const timeoutId = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, REQUEST_TIMEOUT_MS);
+
+      const useInlineSystem = forceInlineSystem || isGemmaModel(modelId);
+      const requestBody = {
+        contents: [{
+          role: 'user',
+          parts: buildUserParts(problemText, attachedFile, cppCode, cppStandard, deepThink, genTest, useInlineSystem ? systemInstruction : '')
+        }],
+        generationConfig: buildGenerationConfig(deepThink, modelId, includeThinkingConfig)
+      };
+
+      if (!useInlineSystem) {
+        requestBody.system_instruction = { parts: [{ text: systemInstruction }] };
+      }
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(requestBody),
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          let apiErrMsg = errText ? errText.slice(0, 400) : `HTTP ${response.status}`;
+          try {
+            const j = JSON.parse(errText);
+            if (j && j.error && j.error.message) apiErrMsg = j.error.message;
+          } catch (_) {}
+
+          if (response.status === 400 && includeThinkingConfig && !isThinkingUnsupportedModel(modelId)) {
+            clearTimeout(timeoutId);
+            return await streamGeminiGenerateContent({
+              apiKey, modelId, systemInstruction, problemText, attachedFile,
+              cppCode, cppStandard, deepThink, genTest, onTextDelta,
+              includeThinkingConfig: false, forceInlineSystem: useInlineSystem
+            });
+          }
+
+          if (response.status === 400 && !useInlineSystem && /system_instruction|developer instruction/i.test(apiErrMsg)) {
+            clearTimeout(timeoutId);
+            return await streamGeminiGenerateContent({
+              apiKey, modelId, systemInstruction, problemText, attachedFile,
+              cppCode, cppStandard, deepThink, genTest, onTextDelta,
+              includeThinkingConfig, forceInlineSystem: true
+            });
+          }
+
+          const errObj = new Error(apiErrMsg);
+          errObj.status = response.status;
+          errObj.apiMessage = apiErrMsg;
+          throw errObj;
+        }
+
+        if (!response.body || typeof response.body.getReader !== 'function') {
+          throw new Error('Trình duyệt không hỗ trợ ReadableStream.');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullText = '';
+        let flushTimer = null;
+        let lastFlushTime = 0;
+
+        const flushPreview = () => {
+          if (flushTimer) return;
+          const wait = Math.max(0, STREAM_RENDER_INTERVAL_MS - (performance.now() - lastFlushTime));
+          flushTimer = setTimeout(() => {
+            flushTimer = null;
+            lastFlushTime = performance.now();
+            onTextDelta(fullText);
+          }, wait);
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const blocks = buffer.split(/\r?\n\r?\n/);
+          buffer = blocks.pop() || '';
+          for (const blk of blocks) {
+            if (!blk.trim()) continue;
+            processSseEventBlock(blk, (delta) => {
+              fullText += delta;
+              flushPreview();
+            });
+          }
+        }
+
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          processSseEventBlock(buffer, (delta) => {
+            fullText += delta;
+          });
+        }
+
+        clearTimeout(flushTimer);
+        flushTimer = null;
+        const trimmed = fullText.trim();
+        if (!trimmed) throw new Error('Phản hồi từ Gemini rỗng.');
+        return trimmed;
+      } catch (err) {
+        const mapped = mapApiErrorToVietnamese(err, modelId, timedOut);
+        const enriched = new Error(mapped.message);
+        enriched.errorTitle = mapped.title;
+        enriched.errorHint = mapped.hint;
+        enriched.status = err && err.status;
+        throw enriched;
+      } finally {
+        clearTimeout(timeoutId);
+        if (appState.abortController === controller) appState.abortController = null;
+      }
+    }
+
+    function renderMathInElement(container) {
+      if (!window.katex || !container) return;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p || p.closest('code, pre, script, style, .katex, .code-block-header')) return NodeFilter.FILTER_REJECT;
+          const v = node.nodeValue || '';
+          return (v.includes('$') || v.includes('\\(') || v.includes('\\[')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+
+      const nodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) nodes.push(cur);
+
+      const mathRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?\$(?!\$))/g;
+
+      for (const textNode of nodes) {
+        const text = textNode.nodeValue;
+        mathRegex.lastIndex = 0;
+        if (!mathRegex.test(text)) continue;
+        mathRegex.lastIndex = 0;
+
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        let m;
+        while ((m = mathRegex.exec(text)) !== null) {
+          if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+          const tok = m[0];
+          let tex = '', displayMode = false;
+          if (tok.startsWith('$$') && tok.endsWith('$$')) { tex = tok.slice(2, -2).trim(); displayMode = true; }
+          else if (tok.startsWith('\\[') && tok.endsWith('\\]')) { tex = tok.slice(2, -2).trim(); displayMode = true; }
+          else if (tok.startsWith('\\(') && tok.endsWith('\\)')) { tex = tok.slice(2, -2).trim(); }
+          else if (tok.startsWith('$') && tok.endsWith('$')) { tex = tok.slice(1, -1).trim(); }
+
+          if (!tex) {
+            frag.appendChild(document.createTextNode(tok));
+          } else {
+            try {
+              const el = document.createElement(displayMode ? 'div' : 'span');
+              window.katex.render(tex, el, { displayMode, throwOnError: false, strict: false });
+              frag.appendChild(el);
+            } catch (_) {
+              frag.appendChild(document.createTextNode(tok));
+            }
+          }
+          last = mathRegex.lastIndex;
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        textNode.parentNode.replaceChild(frag, textNode);
+      }
+    }
+
+    function enhanceCodeBlocks(container) {
+      appState.sampleCppCode = '';
+      const preList = Array.from(container.querySelectorAll('pre'));
+      preList.forEach((preEl, idx) => {
+        const codeEl = preEl.querySelector('code');
+        if (!codeEl) return;
+        const rawCode = codeEl.textContent || '';
+        const langCls = Array.from(codeEl.classList).map((c) => c.replace(/^language-/, '')).find((l) => l && l !== 'hljs');
+        const lang = (langCls || 'cpp').toLowerCase();
+
+        preEl.dataset.rawCode = rawCode;
+        preEl.dataset.lang = lang;
+
+        if (window.hljs) {
+          try {
+            if (lang === 'cpp' || lang === 'c++' || lang === 'c') {
+              codeEl.innerHTML = window.hljs.highlight(rawCode, { language: 'cpp', ignoreIllegals: true }).value;
+              codeEl.classList.add('hljs', 'language-cpp');
+              if (!appState.sampleCppCode) appState.sampleCppCode = rawCode;
+            } else if (window.hljs.getLanguage(lang)) {
+              codeEl.innerHTML = window.hljs.highlight(rawCode, { language: lang, ignoreIllegals: true }).value;
+              codeEl.classList.add('hljs');
+            } else {
+              window.hljs.highlightElement(codeEl);
+            }
+          } catch (_) {}
+        }
+
+        if (!preEl.parentElement || !preEl.parentElement.classList.contains('code-block-wrapper')) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+          const label = document.createElement('span');
+          label.textContent = lang.toUpperCase();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.06] hover:bg-cyan-500/20 border border-white/10 text-[11px] text-fg transition cursor-pointer';
+          btn.textContent = `Copy #${idx + 1}`;
+          btn.addEventListener('click', () => copyToClipboard(rawCode, 'Đã sao chép đoạn code.'));
+          header.appendChild(label);
+          header.appendChild(btn);
+          preEl.parentNode.insertBefore(wrapper, preEl);
+          wrapper.appendChild(header);
+          wrapper.appendChild(preEl);
+        }
+      });
+
+      if (!appState.sampleCppCode && preList.length > 0) {
+        const lastPre = preList[preList.length - 1];
+        if (lastPre.dataset.rawCode) appState.sampleCppCode = lastPre.dataset.rawCode;
+      }
+
+      const hasSample = Boolean(appState.sampleCppCode);
+      dom.copySampleCodeBtn.disabled = !hasSample;
+      dom.copySampleCodeBtn.classList.toggle('opacity-50', !hasSample);
+      dom.copySampleCodeBtn.classList.toggle('cursor-not-allowed', !hasSample);
+    }
+
+    function setCircularScoreProgress(scoreNum) {
+      if (!dom.scoreGaugeCircle) return;
+      const circumference = 2 * Math.PI * 22;
+      if (typeof scoreNum === 'number' && !Number.isNaN(scoreNum)) {
+        const clamped = Math.max(0, Math.min(10, scoreNum));
+        dom.scoreGaugeCircle.style.strokeDashoffset = String(circumference * (1 - clamped / 10));
+      } else {
+        dom.scoreGaugeCircle.style.strokeDashoffset = String(circumference * 0.65);
+      }
+    }
+
+    function updateScoreBanner(markdownText) {
+      const m = markdownText.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
+      if (m) {
+        const norm = m[1].replace(',', '.');
+        dom.extractedScoreText.textContent = `${norm}/10`;
+        const num = parseFloat(norm);
+        setCircularScoreProgress(num);
+        if (!Number.isNaN(num)) {
+          if (num >= 8.5) {
+            dom.extractedVerdictBadge.textContent = 'Rất tốt (ước lượng)';
+            dom.extractedVerdictBadge.className = 'inline-block mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-ac truncate max-w-full';
+          } else if (num >= 5.0) {
+            dom.extractedVerdictBadge.textContent = 'Cần tối ưu thêm';
+            dom.extractedVerdictBadge.className = 'inline-block mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-warn truncate max-w-full';
+          } else {
+            dom.extractedVerdictBadge.textContent = 'Cần sửa nhiều điểm';
+            dom.extractedVerdictBadge.className = 'inline-block mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-err truncate max-w-full';
+          }
+        }
+      } else {
+        dom.extractedScoreText.textContent = 'P.1';
+        setCircularScoreProgress(null);
+        dom.extractedVerdictBadge.textContent = 'Phân tích tĩnh';
+        dom.extractedVerdictBadge.className = 'inline-block mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 truncate max-w-full';
+      }
+
+      const bigOMatch = markdownText.match(/O\([^)\n]{1,28}\)/);
+      if (dom.kpiBigO) dom.kpiBigO.textContent = bigOMatch ? bigOMatch[0] : 'O(N)';
+      if (dom.kpiSpeed) {
+        dom.kpiSpeed.textContent = appState.lastMs
+          ? `${appState.lastMs} ms · ~${Math.round(markdownText.length / 4)} tok`
+          : `~${Math.round(markdownText.length / 4)} tok`;
+      }
+      dom.scoreSummaryBanner.classList.remove('hidden');
+    }
+
+    function downloadText(name, text) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    }
+
+    function lineDiff(aLines, bLines) {
+      const n = aLines.length, m = bLines.length;
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+          dp[i][j] = aLines[i].trim() === bLines[j].trim() ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const left = [], right = [];
+      let i = 0, j = 0;
+      while (i < n && j < m) {
+        if (aLines[i].trim() === bLines[j].trim()) {
+          left.push({ t: aLines[i++], c: '' }); right.push({ t: bLines[j++], c: '' });
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          left.push({ t: aLines[i++], c: 'del' }); right.push({ t: '', c: 'pad' });
+        } else {
+          left.push({ t: '', c: 'pad' }); right.push({ t: bLines[j++], c: 'add' });
+        }
+      }
+      while (i < n) { left.push({ t: aLines[i++], c: 'del' }); right.push({ t: '', c: 'pad' }); }
+      while (j < m) { left.push({ t: '', c: 'pad' }); right.push({ t: bLines[j++], c: 'add' }); }
+      return { left, right };
+    }
+
+    function renderDiffHtml(userCode, aiCode) {
+      const { left, right } = lineDiff(userCode.split('\n'), aiCode.split('\n'));
+      const col = (rows, title) => `
+        <div class="min-w-0">
+          <div class="text-[11px] font-mono text-fgMuted mb-1.5">${title}</div>
+          <div class="overflow-x-auto border border-white/10 rounded-xl bg-[#0B0F19] font-mono text-[12px] leading-5 py-1">
+            ${rows.map((r) => {
+              const bg = r.c === 'del' ? 'background:rgba(244,63,94,0.18)' : r.c === 'add' ? 'background:rgba(16,185,129,0.18)' : r.c === 'pad' ? 'background:rgba(148,163,184,0.06)' : '';
+              return `<div style="${bg};white-space:pre;padding:0 10px;min-height:20px">${escapeHtml(r.t) || ' '}</div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${col(left, 'Code thí sinh')}${col(right, 'Code chuẩn 10/10')}</div>`;
+    }
+
+    function extractTestCases(md) {
+      const tests = [];
+      const seen = new Set();
+
+      const p2Match = md.match(/##\s*(?:PHẦN\s*2|2\.)[^\n]*\r?\n([\s\S]*?)(?=\n##\s*(?:PHẦN\s*3|3\.)|$)/i);
+      const source = p2Match ? p2Match[1] : md;
+
+      const inputHead =
+        '(?:^|\\n)\\s*(?:[-*+]\\s+|#{1,6}\\s+|\\d+[.)]\\s+)?(?:\\*{1,2}|_{1,2})?\\s*' +
+        '(?:Test\\s*Input|Input|Đầu\\s*vào)(?:\\s*(?:mẫu|test|biên|#?\\d+))?' +
+        '(?:\\s*\\([^)\\n]{1,40}\\))?(?:\\s*(?:\\*{1,2}|_{1,2}))?\\s*[:：]?(?:\\s*(?:\\*{1,2}|_{1,2}))?\\s*' +
+        '```[^\\n\\r]*\\r?\\n([\\s\\S]*?)```';
+
+      const expectedOutHead =
+        '(?:\\*{1,2}|_{1,2})?\\s*' +
+        '(?:Expected\\s*Output(?:\\s*#?\\d+)?|Output(?:\\s*(?:chuẩn|đúng|mong\\s*đợi|mẫu))?(?:\\s*#?\\d+)?|Kết\\s*quả(?:\\s*(?:chuẩn|đúng|mong\\s*đợi|mẫu))?(?:\\s*#?\\d+)?)' +
+        '(?:\\s*\\([^)\\n]{1,40}\\))?(?:\\s*(?:\\*{1,2}|_{1,2}))?\\s*[:：]?(?:\\s*(?:\\*{1,2}|_{1,2}))?\\s*' +
+        '```[^\\n\\r]*\\r?\\n([\\s\\S]*?)```';
+
+      const genericOutHead =
+        '(?:\\*{1,2}|_{1,2})?\\s*' +
+        'Output(?!\\s*(?:của\\s*code|code|thí\\s*sinh|sai|hiện\\s*tại|bị\\s*sai))' +
+        '[^*\\n:：]*?(?:\\*{1,2}|_{1,2})?\\s*[:：]?(?:\\s*(?:\\*{1,2}|_{1,2}))?\\s*' +
+        '```[^\\n\\r]*\\r?\\n([\\s\\S]*?)```';
+
+      const tryCollect = (outPattern, textTarget) => {
+        const re = new RegExp(
+          `${inputHead}((?:(?!(?:\\*{1,2}\\s*)?(?:Test\\s*Input|Input\\b))[\\s\\S]){0,900}?)${outPattern}`,
+          'gi'
+        );
+        let m;
+        while ((m = re.exec(textTarget)) !== null) {
+          const inp = m[1].replace(/\s+$/, '') + '\n';
+          const out = m[3].replace(/\s+$/, '') + '\n';
+          const key = `${inp}\0${out}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            tests.push({ inp, out });
+          }
+        }
+      };
+
+      tryCollect(expectedOutHead, source);
+      if (!tests.length) tryCollect(genericOutHead, source);
+      if (!tests.length && source !== md) {
+        tryCollect(expectedOutHead, md);
+        if (!tests.length) tryCollect(genericOutHead, md);
+      }
+      return tests;
+    }
+
+    function getCppCodesInPanel(panelEl) {
+      return Array.from(panelEl.querySelectorAll('pre'))
+        .filter((preEl) => {
+          const lang = (preEl.dataset.lang || '').toLowerCase();
+          return lang === 'cpp' || lang === 'c++' || lang === 'c' || !lang;
+        })
+        .map((preEl) => (preEl.dataset.rawCode || preEl.textContent || '').replace(/\s+$/, ''))
+        .filter(Boolean);
+    }
+
+    function splitTab4AndTab5Nodes(groups) {
+      let tab4Nodes = (groups[3] || []).slice();
+      let tab5Nodes = groups.slice(4).flat();
+
+      if (tab5Nodes.length === 0 && tab4Nodes.length > 1) {
+        const splitIdx = tab4Nodes.findIndex((el, idx) => {
+          if (idx === 0) return false;
+          const txt = (el.textContent || '').trim();
+          if (/^H[1-6]$/.test(el.tagName) && /(định hướng ôn tập|kiến thức cần học|sinh test|generator)/i.test(txt)) {
+            return true;
+          }
+          if (el.tagName === 'P' && txt.length < 160 && /^(?:\d+\.\s*)?(?:định hướng ôn tập|kiến thức cần học|code sinh test|generator)/i.test(txt)) {
+            return true;
+          }
+          return false;
+        });
+
+        if (splitIdx !== -1) {
+          tab5Nodes = tab4Nodes.slice(splitIdx);
+          tab4Nodes = tab4Nodes.slice(0, splitIdx);
+        } else {
+          const wrappers = tab4Nodes.reduce((acc, el, i) => {
+            if (el.classList && el.classList.contains('code-block-wrapper')) acc.push(i);
+            return acc;
+          }, []);
+          if (wrappers.length >= 2) {
+            const secondIdx = wrappers[1];
+            const secondCode = tab4Nodes[secondIdx].querySelector('pre')?.dataset.rawCode || '';
+            if (/mt19937|random_device|srand\s*\(/i.test(secondCode)) {
+              const prevEl = tab4Nodes[secondIdx - 1];
+              const startMove = (prevEl && prevEl.tagName === 'P' && /(test|sinh|generator)/i.test(prevEl.textContent || ''))
+                ? secondIdx - 1
+                : secondIdx;
+              tab5Nodes = tab4Nodes.slice(startMove);
+              tab4Nodes = tab4Nodes.slice(0, startMove);
+            }
+          }
+        }
+      }
+
+      return { tab4Nodes, tab5Nodes };
+    }
+
+    function enhanceResultDashboard(md) {
+      const out = dom.markdownOutput;
+      const old = document.getElementById('resultDash');
+      if (old) old.remove();
+
+      const groups = [], pre = [];
+      Array.from(out.children).forEach((k) => {
+        if (k.tagName === 'H2') groups.push([k]);
+        else if (groups.length) groups[groups.length - 1].push(k);
+        else pre.push(k);
+      });
+      if (groups.length < 4) return;
+
+      const { tab4Nodes, tab5Nodes } = splitTab4AndTab5Nodes(groups);
+      const panels = [pre.concat(groups[0]), groups[1], groups[2], tab4Nodes, tab5Nodes];
+      const names = [
+        '1. Điểm & Subtask',
+        '2. Bắt lỗi & Test biên',
+        '3. Độ phức tạp Big-O',
+        '4. Code chuẩn 10/10',
+        '5. Sinh Test & Ôn tập'
+      ];
+
+      const scoreM = md.match(/(\d+(?:[.,]\d+)?)\s*\/\s*10/);
+      const score = scoreM ? parseFloat(scoreM[1].replace(',', '.')) : null;
+      const errText = panels[1].map((e) => e.textContent).join(' ');
+      let status = 'Khả năng AC', statusCls = 'pill-ac';
+      if (score !== null) {
+        if (/TLE/i.test(errText) && score < 8.5) { status = 'Nguy cơ TLE'; statusCls = 'pill-warn'; }
+        else if (score >= 8.5) { status = 'Khả năng AC'; statusCls = 'pill-ac'; }
+        else { status = 'Nguy cơ WA'; statusCls = 'pill-err'; }
+      }
+      if (dom.kpiVerdict) {
+        dom.kpiVerdict.textContent = status;
+        dom.kpiVerdict.className = `inline-block mt-1 text-xs font-semibold px-2.5 py-1 rounded-full ${statusCls}`;
+      }
+
+      const dash = document.createElement('div');
+      dash.id = 'resultDash';
+      dash.className = 'space-y-4';
+      dash.innerHTML = `
+        <div id="dashTabs" class="segmented-pill-bar flex flex-wrap items-center gap-1">
+          ${names.map((n, i) => `<button type="button" data-tab="${i}" class="px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer text-fgMuted hover:text-fg">${n}</button>`).join('')}
+        </div>
+        <div id="dashPanels"></div>`;
+      const host = dash.querySelector('#dashPanels');
+      const panelEls = panels.map(() => {
+        const d = document.createElement('div');
+        d.className = 'hidden space-y-3';
+        host.appendChild(d);
+        return d;
+      });
+      panels.forEach((els, i) => els.forEach((e) => panelEls[i].appendChild(e)));
+
+      // Tab 2: Download test.inp / test.out
+      const tests = extractTestCases(md);
+      const exp = document.createElement('div');
+      exp.className = 'flex flex-wrap items-center gap-2 text-xs pb-2 border-b border-white/[0.07]';
+      exp.innerHTML = `<button type="button" class="px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-medium transition cursor-pointer">⬇ Tải test.inp / test.out</button><span class="text-fgMuted">${tests.length ? `Tìm thấy ${tests.length} test` : 'Không tách được test Input/Output'}</span>`;
+      exp.firstChild.addEventListener('click', () => {
+        if (!tests.length) return showToast('Không có test Input/Output rõ ràng để xuất.', 'info');
+        tests.forEach((t, k) => {
+          const sfx = tests.length > 1 ? String(k + 1) : '';
+          setTimeout(() => downloadText(`test${sfx}.inp`, t.inp), k * 400);
+          setTimeout(() => downloadText(`test${sfx}.out`, t.out), k * 400 + 150);
+        });
+        showToast(`Đang tải ${tests.length} cặp test.inp / test.out...`, 'success');
+      });
+      panelEls[1].prepend(exp);
+
+      // Tab 4: Strictly extract ONLY the 10/10 solution code for Copy Code & Diff
+      const tab4CppBlocks = getCppCodesInPanel(panelEls[3]);
+      const aiCode = tab4CppBlocks.find((c) => /#include|int\s+main\s*\(/i.test(c)) || tab4CppBlocks[0] || '';
+      appState.sampleCppCode = aiCode;
+      const hasSample = Boolean(aiCode);
+      dom.copySampleCodeBtn.disabled = !hasSample;
+      dom.copySampleCodeBtn.classList.toggle('opacity-50', !hasSample);
+      dom.copySampleCodeBtn.classList.toggle('cursor-not-allowed', !hasSample);
+
+      if (aiCode && cmEditor) {
+        const bar = document.createElement('div');
+        bar.className = 'pb-1';
+        bar.innerHTML = `<button type="button" class="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-xs font-medium text-fg transition cursor-pointer">⇄ Bật/tắt so sánh (Diff)</button>`;
+        const diffBox = document.createElement('div');
+        diffBox.className = 'hidden';
+        bar.firstChild.addEventListener('click', () => {
+          if (diffBox.classList.contains('hidden')) diffBox.innerHTML = renderDiffHtml(cmEditor.getValue(), aiCode);
+          diffBox.classList.toggle('hidden');
+        });
+        panelEls[3].prepend(diffBox);
+        panelEls[3].prepend(bar);
+      }
+
+      // Tab 5: Generator C++ & Định hướng ôn tập
+      const tab5CppBlocks = getCppCodesInPanel(panelEls[4]);
+      const generatorCode = tab5CppBlocks[0] || '';
+      const tab5Bar = document.createElement('div');
+      tab5Bar.className = 'flex flex-wrap items-center justify-between gap-2 text-xs pb-2 border-b border-white/[0.07]';
+      if (generatorCode) {
+        tab5Bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 font-medium transition cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Generator</span>
+            </button>
+            <span class="text-fgMuted">Đã tách riêng Code Sinh Test (Generator C++)</span>
+          </div>`;
+        tab5Bar.querySelector('button').addEventListener('click', () => {
+          copyToClipboard(generatorCode, 'Đã sao chép Code Sinh Test (Generator C++).');
+        });
+      } else {
+        tab5Bar.innerHTML = `<span class="text-fgMuted">Chưa có Code Sinh Test (bật tùy chọn <strong class="text-fg">Sinh test</strong> ở thanh trên nếu muốn AI viết Generator C++).</span>`;
+      }
+      if (tab5Nodes.length === 0) {
+        const emptyTab5 = document.createElement('p');
+        emptyTab5.className = 'text-xs text-fgMuted italic py-2';
+        emptyTab5.textContent = 'Không có dữ liệu Sinh Test / Định hướng ôn tập trong lần chấm này.';
+        panelEls[4].appendChild(emptyTab5);
+      }
+      panelEls[4].prepend(tab5Bar);
+
+      const showTab = (idx) => {
+        panelEls.forEach((el, i) => el.classList.toggle('hidden', i !== idx));
+        dash.querySelectorAll('#dashTabs button').forEach((b, i) => {
+          b.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer ' + (
+            i === idx ? 'cyan-indigo-gradient text-[#060913] shadow-md shadow-cyan-500/20' : 'text-fgMuted hover:text-fg hover:bg-white/[0.04]'
+          );
+        });
+      };
+      dash.querySelectorAll('#dashTabs button').forEach((b, i) => b.addEventListener('click', () => showTab(i)));
+      out.prepend(dash);
+      refreshIcons();
+      showTab(0);
+    }
+
+    function renderEvaluationResult(markdownText) {
+      setHistoryPanelOpen(false);
+      appState.rawMarkdownResult = markdownText;
+
+      const mathPlaceholders = [];
+      const protectedMd = markdownText.replace(
+        /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?\$(?!\$))/g,
+        (match) => {
+          const id = `@@MATH_BLOCK_${mathPlaceholders.length}@@`;
+          mathPlaceholders.push(match);
+          return id;
+        }
+      );
+
+      let rawHtml = window.marked
+        ? window.marked.parse(protectedMd, { gfm: true, breaks: true })
+        : `<pre>${escapeHtml(protectedMd)}</pre>`;
+
+      rawHtml = rawHtml.replace(/@@MATH_BLOCK_(\d+)@@/g, (_, idx) => escapeHtml(mathPlaceholders[Number(idx)] || ''));
+
+      const cleanHtml = window.DOMPurify
+        ? window.DOMPurify.sanitize(rawHtml, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'style'],
+            FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur', 'srcdoc']
+          })
+        : rawHtml;
+
+      dom.emptyStateBox.classList.add('hidden');
+      dom.errorBox.classList.add('hidden');
+      dom.loadingBox.classList.add('hidden');
+      dom.streamLiveBox.classList.add('hidden');
+
+      dom.markdownOutput.innerHTML = cleanHtml;
+      renderMathInElement(dom.markdownOutput);
+      enhanceCodeBlocks(dom.markdownOutput);
+      updateScoreBanner(markdownText);
+
+      dom.markdownOutput.classList.remove('hidden');
+      dom.resultActions.classList.remove('hidden');
+      try { enhanceResultDashboard(markdownText); } catch (e) { console.error(e); }
+    }
+
+    function showError(title, message, hint = '') {
+      dom.loadingBox.classList.add('hidden');
+      dom.streamLiveBox.classList.add('hidden');
+      dom.errorTitle.textContent = title;
+      dom.errorMessage.textContent = message;
+      if (hint) {
+        dom.errorHint.textContent = `Gợi ý: ${hint}`;
+        dom.errorHint.classList.remove('hidden');
+      } else {
+        dom.errorHint.textContent = '';
+        dom.errorHint.classList.add('hidden');
+      }
+      dom.errorBox.classList.remove('hidden');
+      setSystemStatus('Có lỗi xảy ra', 'bg-rose-400');
+    }
+
+    function hideError() {
+      dom.errorBox.classList.add('hidden');
+    }
+
+    function setLoadingState(loading) {
+      appState.isSubmitting = loading;
+      dom.gradeBtn.disabled = loading || appState.cooldownRemaining > 0;
+      dom.cancelBtn.classList.toggle('hidden', !loading);
+      dom.cancelBtn.classList.toggle('inline-flex', loading);
+
+      if (loading) {
+        setHistoryPanelOpen(false);
+        hideError();
+        dom.emptyStateBox.classList.add('hidden');
+        dom.markdownOutput.classList.add('hidden');
+        dom.resultActions.classList.add('hidden');
+        dom.scoreSummaryBanner.classList.add('hidden');
+        dom.streamLiveBox.classList.add('hidden');
+        dom.streamRawPreview.textContent = '';
+        dom.streamCharsCount.textContent = '0 ký tự';
+        dom.loadingBox.classList.remove('hidden');
+        setSystemStatus('Đang stream...', 'bg-amber-400');
+
+        appState.loadingStartTime = Date.now();
+        dom.loadingElapsedText.textContent = 'Đang kết nối luồng streamGenerateContent (0s)...';
+        clearInterval(appState.loadingTimerId);
+        appState.loadingTimerId = setInterval(() => {
+          const sec = Math.floor((Date.now() - appState.loadingStartTime) / 1000);
+          dom.loadingElapsedText.textContent = `Đang nhận luồng từ Giám khảo AI (${sec}s)...`;
+        }, 1000);
+      } else {
+        clearInterval(appState.loadingTimerId);
+        appState.loadingTimerId = null;
+        dom.loadingBox.classList.add('hidden');
+        if (dom.errorBox.classList.contains('hidden')) setSystemStatus('Sẵn sàng', 'bg-emerald-400');
+      }
+    }
+
+    async function handleGradeSubmit() {
+      if (appState.isSubmitting || appState.cooldownRemaining > 0) return;
+
+      const apiKey = dom.apiKeyInput.value.trim();
+      const modelId = dom.modelSelect.value.trim();
+      const cppStandard = dom.cppStandardSelect.value;
+      const deepThink = dom.deepThinkCheckbox.checked;
+      const genTest = dom.genTestCheckbox.checked;
+      const problemText = dom.problemTextarea.value;
+      const cppCode = cmEditor ? cmEditor.getValue() : dom.cppCodeTextarea.value;
+
+      if (!apiKey) {
+        setApiAccordionOpen(true);
+        showError('Thiếu Gemini API Key', 'Vui lòng nhập Gemini API Key trước khi chấm bài.');
+        dom.apiKeyInput.focus();
+        return;
+      }
+      if (!cppCode.trim()) {
+        showError('Chưa có mã nguồn C++', 'Vui lòng nhập hoặc tải lên file mã nguồn C++ cần chấm.');
+        if (cmEditor) cmEditor.focus();
+        return;
+      }
+      if (!problemText.trim() && !appState.attachedFile) {
+        showError('Chưa có đề bài', 'Vui lòng dán nội dung đề bài hoặc đính kèm file đề bài.');
+        dom.problemTextarea.focus();
+        return;
+      }
+
+      setLoadingState(true);
+      appState.gradeStart = performance.now();
+      appState.lastMs = null;
+      let firstChunkReceived = false;
+
+      try {
+        const systemInstruction = buildSystemInstruction(cppStandard);
+        const chain = [modelId, ...FALLBACK_CHAIN.filter((m) => m !== modelId)];
+        let usedModel = modelId;
+        let finalMarkdown = '';
+
+        for (let i = 0; i < chain.length; i++) {
+          usedModel = chain[i];
+          try {
+            finalMarkdown = await streamGeminiGenerateContent({
+              apiKey,
+              modelId: usedModel,
+              systemInstruction,
+              problemText,
+              attachedFile: appState.attachedFile,
+              cppCode,
+              cppStandard,
+              deepThink,
+              genTest,
+              onTextDelta: (fullSoFar) => {
+                if (!firstChunkReceived) {
+                  firstChunkReceived = true;
+                  dom.loadingBox.classList.add('hidden');
+                  dom.streamLiveBox.classList.remove('hidden');
+                }
+                dom.streamRawPreview.textContent = fullSoFar;
+                dom.streamCharsCount.textContent = `${fullSoFar.length} ký tự`;
+                dom.streamRawPreview.scrollTop = dom.streamRawPreview.scrollHeight;
+              }
+            });
+            break;
+          } catch (e) {
+            const retryable = e && (e.status === 429 || e.status === 503 || e.status === 500);
+            if (!retryable || firstChunkReceived || i === chain.length - 1) throw e;
+            showToast(`${usedModel} bận (${e.status}) -> chuyển ${chain[i + 1]}...`, 'info');
+          }
+        }
+
+        appState.lastMs = Math.round(performance.now() - appState.gradeStart);
+        renderEvaluationResult(finalMarkdown);
+        addToHistory({
+          modelId: usedModel,
+          cppStandard,
+          problemText,
+          fileName: appState.attachedFile ? appState.attachedFile.name : '',
+          cppCode,
+          markdownText: finalMarkdown
+        });
+        showToast(`Hoàn tất trong ${appState.lastMs} ms.`, 'success');
+      } catch (err) {
+        if (err && err.status === 429) startRateLimitCooldown(RATE_LIMIT_COOLDOWN_SEC);
+        showError(err.errorTitle || 'Lỗi khi chấm bài', err.message || 'Không thể chấm bài.', err.errorHint || '');
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    async function copyToClipboard(text, successMsg) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg, 'success');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, 'success');
+      }
+    }
+
+    function handleExportMarkdown() {
+      if (!appState.rawMarkdownResult) return showToast('Chưa có kết quả Markdown để xuất.', 'error');
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const name = `cham-bai-hsg-cpp-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.md`;
+      downloadText(name, appState.rawMarkdownResult);
+      showToast(`Đã xuất ${name}`, 'success');
+    }
+
+    function bindEvents() {
+      dom.toggleApiAccordionBtn.addEventListener('click', () => setApiAccordionOpen(dom.apiAccordionBody.classList.contains('hidden')));
+
+      dom.apiKeyInput.addEventListener('input', () => {
+        const v = dom.apiKeyInput.value.trim();
+        savePref(STORAGE_KEYS.apiKey, v);
+        dom.apiSavedBadge.classList.toggle('hidden', !v);
+        clearTimeout(modelRefreshTimer);
+        if (v.length >= 30) modelRefreshTimer = setTimeout(() => refreshModelList(true), 900);
+      });
+      dom.refreshModelsBtn.addEventListener('click', () => refreshModelList(false));
+
+      dom.toggleApiKeyBtn.addEventListener('click', () => {
+        const isPwd = dom.apiKeyInput.type === 'password';
+        dom.apiKeyInput.type = isPwd ? 'text' : 'password';
+        dom.toggleApiKeyIcon.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
+        refreshIcons();
+      });
+
+      dom.clearApiKeyBtn.addEventListener('click', () => {
+        dom.apiKeyInput.value = '';
+        dom.apiKeyInput.type = 'password';
+        dom.toggleApiKeyIcon.setAttribute('data-lucide', 'eye');
+        savePref(STORAGE_KEYS.apiKey, '');
+        dom.apiSavedBadge.classList.add('hidden');
+        refreshIcons();
+        showToast('Đã xóa API Key.', 'info');
+      });
+
+      dom.modelSelect.addEventListener('change', () => {
+        savePref(STORAGE_KEYS.model, dom.modelSelect.value);
+        updateModelNote();
+        hideError();
+      });
+
+      dom.cppStandardSelect.addEventListener('change', () => savePref(STORAGE_KEYS.cppStd, dom.cppStandardSelect.value));
+      dom.deepThinkCheckbox.addEventListener('change', () => {
+        savePref(STORAGE_KEYS.deepThink, dom.deepThinkCheckbox.checked);
+        updateThinkingModeDescription();
+      });
+      dom.genTestCheckbox.addEventListener('change', () => savePref(STORAGE_KEYS.genTest, dom.genTestCheckbox.checked));
+
+      dom.problemFileInput.addEventListener('change', handleProblemFileUpload);
+      dom.removeFileBtn.addEventListener('click', () => {
+        appState.attachedFile = null;
+        renderAttachedFileCard();
+        showToast('Đã xóa file đính kèm.', 'info');
+      });
+      dom.clearProblemBtn.addEventListener('click', () => {
+        dom.problemTextarea.value = '';
+        appState.attachedFile = null;
+        renderAttachedFileCard();
+        showToast('Đã xóa nội dung đề bài.', 'info');
+      });
+
+      dom.insertTemplateBtn.addEventListener('click', () => {
+        if (!cmEditor) return;
+        if (cmEditor.getValue().trim() && !confirm('Thay nội dung hiện tại bằng Template chuẩn thi HSG C++?')) return;
+        cmEditor.setValue(CPP_HSG_TEMPLATE);
+        cmEditor.focus();
+        showToast('Đã chèn Template C++.', 'success');
+      });
+      dom.cppFileInput.addEventListener('change', handleCppFileUpload);
+      dom.clearCodeBtn.addEventListener('click', () => {
+        if (cmEditor) { cmEditor.setValue(''); cmEditor.focus(); }
+        showToast('Đã xóa mã nguồn C++.', 'info');
+      });
+
+      dom.gradeBtn.addEventListener('click', handleGradeSubmit);
+      dom.cancelBtn.addEventListener('click', () => { if (appState.abortController) appState.abortController.abort(); });
+
+      dom.toggleHistoryBtn.addEventListener('click', () => setHistoryPanelOpen(dom.historyPanel.classList.contains('hidden')));
+      dom.closeHistoryBtn.addEventListener('click', () => setHistoryPanelOpen(false));
+      dom.clearHistoryBtn.addEventListener('click', () => {
+        appState.historyItems = [];
+        saveHistoryToStorage();
+        showToast('Đã xóa lịch sử.', 'info');
+      });
+
+      dom.historyListContainer.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-history-open]');
+        if (openBtn) {
+          const item = appState.historyItems.find((x) => x.id === openBtn.dataset.historyOpen);
+          if (item && item.markdownText) {
+            renderEvaluationResult(item.markdownText);
+            showToast(`Đã mở lại (${item.score}).`, 'info');
+          }
+          return;
+        }
+        const restoreBtn = e.target.closest('[data-history-restore-code]');
+        if (restoreBtn) {
+          const item = appState.historyItems.find((x) => x.id === restoreBtn.dataset.historyRestoreCode);
+          if (item) {
+            if (item.problemText) dom.problemTextarea.value = item.problemText;
+            if (cmEditor && typeof item.cppCode === 'string') cmEditor.setValue(item.cppCode);
+            if (item.cppStandard === 'C++17' || item.cppStandard === 'C++20') dom.cppStandardSelect.value = item.cppStandard;
+            setHistoryPanelOpen(false);
+            showToast('Đã nạp lại đề & code.', 'success');
+          }
+        }
+      });
+
+      dom.copySampleCodeBtn.addEventListener('click', () => {
+        if (!appState.sampleCppCode) return showToast('Không tìm thấy khối code mẫu C++.', 'error');
+        copyToClipboard(appState.sampleCppCode, 'Đã sao chép Code mẫu chuẩn 10/10.');
+      });
+      dom.copyAllBtn.addEventListener('click', () => {
+        if (!appState.rawMarkdownResult) return showToast('Chưa có kết quả để sao chép.', 'error');
+        copyToClipboard(appState.rawMarkdownResult, 'Đã sao chép toàn bộ kết quả.');
+      });
+      dom.exportMdBtn.addEventListener('click', handleExportMarkdown);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateModelSelect();
+      restoreSettingsFromStorage();
+      loadHistoryFromStorage();
+      initCodeMirror();
+      bindEvents();
+      refreshIcons();
+      if (dom.apiKeyInput.value.trim()) refreshModelList(true);
+    });
+  </script>
+</body>
+</html>
