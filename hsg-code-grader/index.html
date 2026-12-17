@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSG Code Grader — AI-Powered Competitive Programming Evaluation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+
+  <script defer src="https://unpkg.com/lucide@0.395.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/editor.js"></script>
+  <script defer src="js/compiler.js"></script>
+  <script defer src="js/gemini.js"></script>
+  <script defer src="js/diff.js"></script>
+  <script defer src="js/sessions.js"></script>
+  <script defer src="js/complexity.js"></script>
+  <script defer src="js/palette.js"></script>
+  <script defer src="js/math.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+
+<body class="ide-body">
+  <div class="ide-app-shell">
+
+    <!-- HEADER 48px -->
+    <header class="app-header" role="banner">
+      <div class="brand-group">
+        <div class="brand-icon-wrap accent-gradient-bg">
+          <div class="brand-icon-inner">
+            <i data-lucide="cpu" class="icon-sm"></i>
+          </div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">HSG Code Grader</h1>
+            <span class="badge-pill badge-cyan">g++ / GCC</span>
+            <span class="status-pill-inline" title="Trạng thái hệ thống">
+              <span id="systemStatusDot" class="status-dot bg-emerald"></span>
+              <span id="systemStatusText">Sẵn sàng</span>
+            </span>
+          </div>
+          <p id="modelNote" class="brand-subtitle hidden"></p>
+        </div>
+      </div>
+
+      <div class="header-controls-group">
+        <div class="segmented-pill-bar">
+          <div class="model-picker-wrap">
+            <i data-lucide="sparkles" class="icon-xs text-cyan"></i>
+            <select id="geminiModelSelect" class="model-select" aria-label="Chọn mô hình AI"></select>
+            <button id="refreshModelsBtn" type="button" class="icon-btn-xs" title="Làm mới danh sách model từ API" aria-label="Làm mới model">
+              <i data-lucide="refresh-cw" class="icon-xs"></i>
+            </button>
+          </div>
+          <div class="bar-divider"></div>
+          <label class="toggle-chip" title="Chế độ suy luận sâu">
+            <input id="deepThinkCheckbox" type="checkbox" />
+            <span>Chấm kỹ</span>
+          </label>
+          <label class="toggle-chip" title="Gợi ý từng bước tăng dần">
+            <input id="progressiveHintsCheckbox" type="checkbox" />
+            <span>Gợi ý</span>
+          </label>
+          <label class="toggle-chip" title="Sinh gen.cpp và trau.cpp">
+            <input id="genTestCheckbox" type="checkbox" checked />
+            <span>Sinh Test</span>
+          </label>
+        </div>
+
+        <div class="timer-pill" title="Đồng hồ luyện thi HSG">
+          <i data-lucide="timer" class="icon-xs text-cyan"></i>
+          <select id="timerSelect" class="timer-select" aria-label="Chế độ đồng hồ">
+            <option value="stopwatch">Bấm giờ</option>
+            <option value="2700">45p</option>
+            <option value="5400">90p</option>
+            <option value="9000">150p</option>
+            <option value="10800">180p</option>
+          </select>
+          <span id="timerDisplay" class="timer-display">00:00:00</span>
+          <button id="timerToggleBtn" type="button" class="icon-btn-xs" title="Bắt đầu / Tạm dừng" aria-label="Bắt đầu hoặc tạm dừng đồng hồ">
+            <i data-lucide="play" class="icon-xs"></i>
+          </button>
+          <button id="timerResetBtn" type="button" class="icon-btn-xs" title="Đặt lại đồng hồ" aria-label="Đặt lại đồng hồ">
+            <i data-lucide="rotate-ccw" class="icon-xs"></i>
+          </button>
+        </div>
+
+        <button id="openComplexityBtn" type="button" class="header-api-btn" title="Công cụ ước lượng độ phức tạp Big-O / TLE / MLE">
+          <i data-lucide="gauge" class="icon-xs"></i>
+          <span>Big-O</span>
+        </button>
+        <button id="openPaletteBtn" type="button" class="header-api-btn" title="Bảng lệnh nhanh (Ctrl+K)">
+          <i data-lucide="terminal" class="icon-xs"></i>
+          <span>Ctrl+K</span>
+        </button>
+        <button id="headerApiStatusBtn" type="button" class="header-api-btn" title="Mở cấu hình Gemini API Key">
+          <i data-lucide="key-round" class="icon-xs"></i>
+          <span id="headerApiStatusText">Chưa có Key</span>
+        </button>
+      </div>
+
+      <div class="utility-dropdown">
+        <button id="utilityMenuBtn" type="button" class="btn-outline btn-xs" aria-haspopup="menu" aria-expanded="false" aria-label="Mở menu tiện ích" title="Menu cài đặt &amp; lịch sử">
+          <i data-lucide="more-vertical" class="icon-xs"></i>
+        </button>
+        <div id="utilityMenu" class="utility-menu hidden" role="menu">
+          <button id="toggleHistoryBtn" type="button" class="popover-item" role="menuitem">
+            <i data-lucide="history" class="icon-xs text-cyan"></i>
+            <span>Lịch sử luyện tập</span>
+            <span id="historyCountBadge" class="badge-mono" style="margin-left:auto">(0)</span>
+          </button>
+          <button id="toggleApiPanelBtn" type="button" class="popover-item" role="menuitem" aria-expanded="false">
+            <i data-lucide="key-round" class="icon-xs text-cyan"></i>
+            <span>API &amp; Cài đặt</span>
+            <span id="apiSavedBadge" class="badge-pill badge-emerald hidden" style="margin-left:auto">Đã lưu</span>
+          </button>
+          <div class="popover-divider"></div>
+          <button id="focusEditorBtn" type="button" class="popover-item" role="menuitem" title="Ctrl+Shift+F">
+            <i data-lucide="maximize" class="icon-xs text-cyan"></i>
+            <span>Focus Editor</span>
+            <span class="badge-mono" style="margin-left:auto">⌃⇧F</span>
+          </button>
+          <button id="focusProblemBtn" type="button" class="popover-item" role="menuitem">
+            <i data-lucide="file-text" class="icon-xs text-cyan"></i>
+            <span>Focus Problem</span>
+          </button>
+          <button id="focusAiBtn" type="button" class="popover-item" role="menuitem">
+            <i data-lucide="sparkles" class="icon-xs text-violet"></i>
+            <span>Focus AI</span>
+          </button>
+          <div class="popover-divider"></div>
+          <button id="exportJsonBtn" type="button" class="popover-item" role="menuitem">
+            <i data-lucide="download" class="icon-xs text-cyan"></i>
+            <span>Xuất JSON lịch sử</span>
+          </button>
+          <label class="popover-item file-label" role="menuitem">
+            <i data-lucide="upload" class="icon-xs text-cyan"></i>
+            <span>Nhập JSON lịch sử</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="clearHistoryBtn" type="button" class="popover-item text-rose" role="menuitem">
+            <i data-lucide="trash-2" class="icon-xs"></i>
+            <span>Xóa toàn bộ lịch sử</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- API ACCORDION -->
+    <div id="apiAccordion" class="api-accordion" aria-hidden="true">
+      <div class="api-accordion-grid">
+        <div class="api-key-box">
+          <div class="api-input-row">
+            <div class="input-with-action">
+              <input id="geminiApiKeyInput" type="password" placeholder="Dán Gemini API Key (chỉ lưu cục bộ trong localStorage)..." autocomplete="off" />
+              <button id="toggleApiKeyBtn" type="button" class="icon-btn-sm" title="Hiện/Ẩn API Key" aria-label="Hiện hoặc ẩn API Key">
+                <i data-lucide="eye" class="icon-sm"></i>
+              </button>
+            </div>
+            <button id="saveApiKeyBtn" type="button" class="btn-primary-gradient btn-sm">
+              <i data-lucide="save" class="icon-sm"></i>
+              <span>Lưu Key</span>
+            </button>
+            <button id="clearApiKeyBtn" type="button" class="btn-outline btn-sm">Xóa</button>
+          </div>
+          <p id="thinkingModeDesc" class="status-note">Mặc định: thinking_level = MEDIUM (cân bằng tốc độ và độ chi tiết).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE / TABLET PANE SWITCHER -->
+    <nav class="mobile-pane-nav" aria-label="Chuyển đổi khu vực làm việc">
+      <button type="button" class="mobile-pane-btn" data-mobile-pane="problem">
+        <i data-lucide="file-text" class="icon-xs"></i>
+        <span>Đề bài</span>
+      </button>
+      <button type="button" class="mobile-pane-btn active" data-mobile-pane="editor">
+        <i data-lucide="code-2" class="icon-xs"></i>
+        <span>Code &amp; Run</span>
+      </button>
+      <button type="button" class="mobile-pane-btn" data-mobile-pane="ai">
+        <i data-lucide="sparkles" class="icon-xs"></i>
+        <span>AI Analysis</span>
+      </button>
+    </nav>
+
+    <!-- MAIN BENTO WORKBENCH -->
+    <main id="workspaceSplitGrid" class="ide-workbench" role="main">
+
+      <!-- LEFT: PROBLEM PANEL -->
+      <aside id="leftProblemCol" class="ide-col ide-col-left bento-card" aria-label="Đề bài">
+        <div class="ide-col-header">
+          <div class="ide-col-title">
+            <i data-lucide="file-text" class="icon-xs text-cyan"></i>
+            <span>Đề bài</span>
+            <span id="autoSaveBadge" class="badge-mono hidden">Đã lưu nháp</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="problem-mode-switch" role="group" aria-label="Chế độ xem đề bài">
+              <button id="problemEditBtn" type="button" class="problem-mode-btn active">Soạn</button>
+              <button id="problemPreviewBtn" type="button" class="problem-mode-btn">Xem</button>
+            </div>
+            <label class="btn-outline btn-xs file-label" title="Tải đề từ .txt, .md, ảnh hoặc PDF">
+              <i data-lucide="upload" class="icon-xs text-cyan"></i>
+              <span>Tải đề</span>
+              <input id="problemFileInput" type="file" accept=".txt,.md,.png,.jpg,.jpeg,.webp,.pdf" hidden />
+            </label>
+          </div>
+        </div>
+        <div class="ide-col-scroll problem-scroll-body">
+          <textarea id="problemTextarea" class="problem-textarea" placeholder="Dán đề bài HSG (nội dung, Input, Output, ví dụ, giới hạn và Subtasks). Hỗ trợ Markdown &amp; công thức LaTeX $...$"></textarea>
+          <div id="problemPreview" class="problem-preview prose-hsg hidden"></div>
+
+          <div id="attachedFileCard" class="attached-file-card hidden">
+            <div class="attached-file-info">
+              <i id="attachedFileIcon" data-lucide="file-text" class="icon-sm text-cyan"></i>
+              <div class="min-w-0">
+                <div id="attachedFileName" class="attached-file-name truncate"></div>
+                <div id="attachedFileMeta" class="attached-file-meta"></div>
+              </div>
+            </div>
+            <button id="removeAttachedFileBtn" type="button" class="icon-btn-xs" title="Gỡ file đính kèm" aria-label="Gỡ file đính kèm">
+              <i data-lucide="x" class="icon-xs"></i>
+            </button>
+          </div>
+          <div id="imagePreviewContainer" class="image-preview-wrap hidden">
+            <img id="imagePreviewEl" alt="Xem trước đề bài" />
+          </div>
+        </div>
+        <div class="left-col-footer">
+          <button id="gradeBtn" type="button" class="btn-primary-gradient btn-grade" title="Chấm bài bằng Gemini AI (Ctrl+Shift+Enter)">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span id="gradeBtnText">CHẤM BÀI</span>
+          </button>
+          <button id="cancelBtn" type="button" class="btn-danger-outline btn-sm hidden" title="Dừng chấm">
+            <i data-lucide="square" class="icon-xs"></i>
+            <span>Dừng</span>
+          </button>
+        </div>
+      </aside>
+
+      <div id="splitLeftResizer" class="resizer-col" role="separator" aria-orientation="vertical" aria-label="Kéo để thay đổi độ rộng cột đề bài" tabindex="0"></div>
+
+      <!-- CENTER: CODE EDITOR + TERMINAL -->
+      <section id="editorPane" class="ide-col ide-col-center mobile-active" aria-label="Trình soạn thảo và Terminal">
+        <div class="bento-card editor-card">
+          <div id="sessionTabsBar" class="session-tabs-bar" role="tablist" aria-label="Danh sách bài làm"></div>
+          <div class="ide-toolbar">
+            <div class="ide-toolbar-left">
+              <div class="file-tab">
+                <i data-lucide="file-code-2" class="icon-xs text-cyan"></i>
+                <span>main.cpp</span>
+              </div>
+              <select id="cppStandardSelect" class="compact-select" aria-label="Chuẩn C++">
+                <option value="C++17">C++17</option>
+                <option value="C++20">C++20</option>
+              </select>
+              <select id="compilerModeSelect" class="compact-select" aria-label="Chế độ chạy C++">
+                <option value="auto">Auto (Local → Wandbox)</option>
+                <option value="local">Local g++</option>
+                <option value="gcc-head">Wandbox gcc</option>
+              </select>
+              <span id="lineCountBadge" class="badge-mono">0 dòng</span>
+              <div id="lintBadges" class="lint-badges hidden"></div>
+            </div>
+            <div class="ide-toolbar-right">
+              <div class="font-size-stepper" title="Chỉnh cỡ chữ code">
+                <button id="codeFontDecBtn" type="button" aria-label="Giảm cỡ chữ code">A-</button>
+                <span id="codeFontVal">13.5</span>
+                <button id="codeFontIncBtn" type="button" aria-label="Tăng cỡ chữ code">A+</button>
+              </div>
+              <button id="formatCodeBtn" type="button" class="toolbar-icon-btn" title="Tự động căn lề code C++">
+                <i data-lucide="align-left" class="icon-xs text-cyan"></i>
+                <span class="hide-xl">Format</span>
+              </button>
+              <button id="insertTemplateBtn" type="button" class="toolbar-icon-btn" title="Chèn khung bài HSG mẫu">
+                <i data-lucide="sparkles" class="icon-xs text-cyan"></i>
+                <span class="hide-xl">Template</span>
+              </button>
+              <div class="dropdown-anchor">
+                <button id="toggleSnippetMenuBtn" type="button" class="toolbar-icon-btn" title="Chèn thuật toán HSG">
+                  <i data-lucide="blocks" class="icon-xs text-cyan"></i>
+                  <span class="hide-xl">Snippets</span>
+                </button>
+                <div id="snippetMenu" class="popover-menu hidden" role="menu">
+                  <div class="popover-title">Chèn khung thuật toán</div>
+                  <button type="button" class="popover-item" data-snippet="dsu">DSU (Disjoint Set Union)</button>
+                  <button type="button" class="popover-item" data-snippet="bit">Fenwick Tree (BIT)</button>
+                  <button type="button" class="popover-item" data-snippet="segtree">Segment Tree (Min/Max/Sum)</button>
+                  <button type="button" class="popover-item" data-snippet="dijkstra">Dijkstra (Priority Queue)</button>
+                  <button type="button" class="popover-item" data-snippet="modpow">Lũy thừa nhị phân (ModPow)</button>
+                  <button type="button" class="popover-item" data-snippet="sieve">Sàng nguyên tố Eratosthenes</button>
+                </div>
+              </div>
+              <label class="toolbar-icon-btn file-label" title="Tải tệp .cpp từ máy">
+                <i data-lucide="folder-open" class="icon-xs"></i>
+                <input id="cppFileInput" type="file" accept=".cpp,.cc,.cxx,.c,.txt" hidden />
+              </label>
+              <button id="clearCodeBtn" type="button" class="toolbar-icon-btn" title="Xóa toàn bộ code" aria-label="Xóa code">
+                <i data-lucide="eraser" class="icon-xs"></i>
+              </button>
+              <div class="dropdown-anchor">
+                <button id="toggleFlagsBtn" type="button" class="toolbar-icon-btn" title="Cờ biên dịch &amp; Stress Test">
+                  <i data-lucide="settings" class="icon-xs text-cyan"></i>
+                  <span class="hide-xl">Flags</span>
+                </button>
+                <div id="flagsMenu" class="popover-menu popover-flags hidden" role="menu">
+                  <div class="popover-title">Cờ biên dịch g++</div>
+                  <label class="flag-row">
+                    <input id="compilerOptCheckbox" type="checkbox" />
+                    <span>-O2 (Tối ưu tốc độ)</span>
+                  </label>
+                  <label class="flag-row">
+                    <input id="compilerStrictCheckbox" type="checkbox" checked />
+                    <span>-Wall -Wextra -Wshadow</span>
+                  </label>
+                  <label class="flag-row">
+                    <input id="compilerSanitizerCheckbox" type="checkbox" />
+                    <span>-fsanitize=undefined (UBSan)</span>
+                  </label>
+                  <div class="popover-divider"></div>
+                  <button id="toggleStressBtn" type="button" class="popover-item text-amber">
+                    <i data-lucide="flame" class="icon-xs"></i>
+                    <span>Mở Stress-Test (sinh test ngẫu nhiên)</span>
+                  </button>
+                  <button id="toggleCompilerConfigBtn" type="button" class="popover-item">
+                    <i data-lucide="sliders-horizontal" class="icon-xs"></i>
+                    <span>Cấu hình Local / Wandbox URL</span>
+                  </button>
+                </div>
+              </div>
+              <button id="runCompilerBtn" type="button" class="btn-run-hero" title="Chạy code (Ctrl+Enter hoặc F9)">
+                <i data-lucide="play" class="icon-xs"></i>
+                <span id="runCompilerBtnText">RUN</span>
+              </button>
+            </div>
+          </div>
+          <div class="editor-container">
+            <textarea id="cppCodeTextarea"></textarea>
+          </div>
+        </div>
+
+        <div id="splitEditorTerminalResizer" class="resizer-row" role="separator" aria-orientation="horizontal" aria-label="Kéo để thay đổi chiều cao Editor / Terminal" tabindex="0"></div>
+
+        <div class="bento-card terminal-card">
+          <div class="terminal-tabs-header" role="tablist" aria-label="Chế độ xem Terminal">
+            <div class="terminal-tabs-left">
+              <button type="button" class="terminal-tab-btn active" data-terminal-tab="both" role="tab" aria-selected="true">Cả hai</button>
+              <button type="button" class="terminal-tab-btn" data-terminal-tab="stdin" role="tab" aria-selected="false">STDIN</button>
+              <button type="button" class="terminal-tab-btn" data-terminal-tab="output" role="tab" aria-selected="false">OUTPUT</button>
+            </div>
+          </div>
+          <div id="compilerPanel" class="console-pane-inner">
+            <div id="compilerConfigBox" class="console-drawer hidden">
+              <div class="config-grid">
+                <label class="field-label">
+                  <span>Wandbox API Endpoint</span>
+                  <input id="compilerEndpointInput" type="url" />
+                </label>
+                <label class="field-label">
+                  <span>Wandbox Compiler ID</span>
+                  <input id="compilerIdInput" type="text" placeholder="gcc-head" />
+                </label>
+              </div>
+              <div class="drawer-actions">
+                <span class="status-note">Local g++: <code>http://localhost:3000/run</code></span>
+                <button id="resetCompilerConfigBtn" type="button" class="btn-outline btn-xs">Khôi phục</button>
+              </div>
+            </div>
+            <div id="stressTestBox" class="console-drawer hidden">
+              <div class="drawer-header-row">
+                <span class="drawer-title text-amber">Stress-Testing</span>
+                <div class="drawer-controls">
+                  <label class="runs-label">
+                    <span>Số test:</span>
+                    <input id="stressRunsInput" type="number" min="1" max="15" value="5" />
+                  </label>
+                  <button id="runStressBtn" type="button" class="btn-amber btn-xs">
+                    <i data-lucide="zap" class="icon-xs"></i>
+                    <span>Chạy Stress</span>
+                  </button>
+                </div>
+              </div>
+              <div class="stress-grid">
+                <textarea id="stressGenCode" class="code-mini-textarea" placeholder="Code C++ sinh 1 test ngẫu nhiên..."></textarea>
+                <textarea id="stressBruteCode" class="code-mini-textarea" placeholder="Code C++ trâu (Brute-force)..."></textarea>
+              </div>
+              <div id="stressResultBox" class="stress-result hidden"></div>
+            </div>
+            <div id="ioSplitContainer" class="console-split-vertical">
+              <div id="stdinPane" class="console-half stdin-half" data-terminal-pane="stdin">
+                <div class="console-subbar">
+                  <div class="console-subbar-left">
+                    <span class="console-label">STDIN</span>
+                    <select id="compilerTestSelect" class="compact-select" aria-label="Chọn nguồn Test">
+                      <option value="custom">Custom Input</option>
+                    </select>
+                  </div>
+                  <div class="console-subbar-right">
+                    <button id="toggleExpectedBtn" type="button" class="btn-outline btn-xs" title="Mở ô Expected Output để chấm AC/WA">Expected</button>
+                    <button id="runAllTestsBtn" type="button" class="btn-outline btn-xs hidden" title="Chạy toàn bộ Test AI">
+                      <i data-lucide="list-checks" class="icon-xs text-cyan"></i>
+                      <span>All</span>
+                    </button>
+                    <button id="clearCompilerIoBtn" type="button" class="icon-btn-xs" title="Xóa Input/Output" aria-label="Xóa Input và Output">
+                      <i data-lucide="trash" class="icon-xs"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="io-inputs-area">
+                  <textarea id="compilerStdin" class="console-textarea" placeholder="Nhập dữ liệu đầu vào (STDIN)..."></textarea>
+                  <div id="expectedWrap" class="expected-wrap hidden">
+                    <textarea id="compilerExpectedOut" class="console-textarea" placeholder="Expected Output (tùy chọn để chấm AC / WA)..."></textarea>
+                  </div>
+                </div>
+              </div>
+              <div id="splitIoResizer" class="resizer-row" data-terminal-pane="resizer" role="separator" aria-orientation="horizontal" aria-label="Kéo để thay đổi chiều cao STDIN / OUTPUT" tabindex="0"></div>
+              <div id="outputPane" class="console-half output-half" data-terminal-pane="output">
+                <div class="console-subbar">
+                  <div class="console-subbar-left">
+                    <span class="console-label">OUTPUT</span>
+                    <span id="compilerStatusPill" class="badge-mono">Sẵn sàng</span>
+                    <span id="compilerEngineBadge" class="badge-pill badge-cyan hidden"></span>
+                  </div>
+                  <div class="console-subbar-right">
+                    <span id="compilerVerdictBadge" class="verdict-badge hidden"></span>
+                    <span id="compilerRuntimeMeta" class="runtime-meta"></span>
+                    <button id="copyStdoutBtn" type="button" class="icon-btn-xs" title="Sao chép Stdout" aria-label="Sao chép Stdout">
+                      <i data-lucide="copy" class="icon-xs"></i>
+                    </button>
+                  </div>
+                </div>
+                <div id="compilerResultBox" class="output-console-body">
+                  <div id="compilerEmptyPlaceholder" class="console-placeholder">
+                    Nhấn <strong>RUN</strong> (<code>Ctrl + Enter</code> hoặc <code>F9</code>) để biên dịch &amp; chạy code. Kết quả thực tế sẽ được gửi kèm cho giám khảo AI.
+                  </div>
+                  <div id="compilerBatchSummary" class="batch-summary hidden"></div>
+                  <div id="compilerOutputDiffWrap" class="diff-wrap hidden"></div>
+                  <div id="compilerStdoutWrap" class="hidden">
+                    <pre id="compilerStdout" class="output-pre stdout-pre"></pre>
+                  </div>
+                  <div id="compilerStderrWrap" class="hidden">
+                    <div class="stderr-title">Stderr / Lỗi biên dịch</div>
+                    <pre id="compilerStderr" class="output-pre stderr-pre"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="splitColResizer" class="resizer-col" role="separator" aria-orientation="vertical" aria-label="Kéo để thay đổi độ rộng Editor / AI Analysis" tabindex="0"></div>
+
+      <!-- RIGHT: AI ANALYSIS DASHBOARD -->
+      <aside id="rightResultCol" class="ide-col ide-col-right bento-card" aria-label="AI Analysis">
+        <div class="ide-tabs-header">
+          <button type="button" class="ide-tab-btn active">
+            <i data-lucide="sparkles" class="icon-xs"></i>
+            <span>AI Analysis</span>
+          </button>
+          <button id="expandRightColBtn" type="button" class="ide-tab-expand-btn" title="Phóng to cột phân tích AI">
+            <i data-lucide="maximize-2" class="icon-xs"></i>
+            <span>Mở rộng</span>
+          </button>
+        </div>
+        <div class="ide-right-body">
+          <div id="rightTabAi" class="ide-tab-pane active ai-pane-wrap">
+            <div class="ai-result-toolbar">
+              <span class="ai-toolbar-title">Báo cáo giám khảo HSG</span>
+              <div id="resultActions" class="panel-actions hidden">
+                <button id="copySampleCodeBtn" type="button" class="btn-outline btn-xs" title="Sao chép code 10/10">Copy 10/10</button>
+                <button id="copyAllMarkdownBtn" type="button" class="btn-outline btn-xs" title="Sao chép toàn bộ báo cáo Markdown">Copy MD</button>
+                <button id="printReportBtn" type="button" class="btn-outline btn-xs" title="In hoặc xuất báo cáo PDF">PDF</button>
+              </div>
+            </div>
+
+            <div class="ai-result-scroll">
+              <!-- Score Summary Card -->
+              <div id="scoreSummaryBanner" class="score-card hidden">
+                <div class="score-gauge">
+                  <svg width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" stroke="rgba(148,163,184,0.16)" stroke-width="5" fill="none"></circle>
+                    <circle id="scoreGaugeCircle" cx="32" cy="32" r="26" stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"></circle>
+                  </svg>
+                  <span id="extractedScoreText" class="score-gauge-text">—</span>
+                </div>
+                <div class="score-card-body">
+                  <div class="score-card-top-row">
+                    <span class="score-card-label">Điểm dự kiến</span>
+                    <span id="extractedVerdictBadge" class="badge pill-info">—</span>
+                    <span id="evalTypeBadge" class="badge badge-indigo">Phân tích tĩnh</span>
+                    <span id="confidenceBadge" class="badge badge-mono hidden"></span>
+                  </div>
+                  <div class="kpi-row">
+                    <span>Big-O: <strong id="kpiBigO">—</strong></span>
+                    <span>Tốc độ: <strong id="kpiSpeed">—</strong></span>
+                  </div>
+                  <div class="kpi-row">
+                    <span>Thuật toán: <strong id="kpiVerdict">—</strong> <small id="kpiVerdictSub" class="muted-sm"></small></span>
+                  </div>
+                  <div id="scoreBasisNote" class="score-basis-note hidden"></div>
+                </div>
+              </div>
+
+              <!-- Complexity Comparison Card -->
+              <div id="complexityCard" class="complexity-card hidden">
+                <div class="complexity-title">
+                  <i data-lucide="gauge" class="icon-xs"></i>
+                  <span>So sánh độ phức tạp</span>
+                </div>
+                <div class="complexity-grid">
+                  <div class="complexity-item">
+                    <span class="complexity-item-label">Hiện tại</span>
+                    <span class="complexity-item-value" id="complexityCurrent">—</span>
+                  </div>
+                  <div class="complexity-item is-opt">
+                    <span class="complexity-item-label">Kỳ vọng / Tối ưu</span>
+                    <span class="complexity-item-value" id="complexityOptimal">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Error Box -->
+              <div id="errorBox" class="error-banner hidden">
+                <div id="errorTitle" class="error-title"></div>
+                <div id="errorMessage" class="error-msg"></div>
+                <div id="errorHint" class="error-hint hidden"></div>
+                <div id="rateLimitBanner" class="rate-limit-banner hidden">
+                  <span id="rateLimitCountdownText"></span>
+                </div>
+              </div>
+
+              <!-- Loading Skeleton -->
+              <div id="loadingBox" class="loading-box hidden">
+                <div class="loading-box-row">
+                  <i data-lucide="loader-2" class="icon-md text-cyan spin"></i>
+                  <span id="loadingElapsedText">Đang gửi bài đến giám khảo AI...</span>
+                </div>
+                <div class="skeleton skeleton-line w-90"></div>
+                <div class="skeleton skeleton-line w-70"></div>
+                <div class="skeleton skeleton-line w-50"></div>
+              </div>
+
+              <!-- Stream Live Preview -->
+              <div id="streamLiveBox" class="stream-live-box hidden">
+                <div class="stream-live-head">
+                  <span class="badge-pill badge-cyan">Đang nhận JSON từ Gemini...</span>
+                  <span id="streamCharsCount" class="badge-mono">0 ký tự</span>
+                </div>
+                <pre id="streamRawPreview" class="stream-raw-pre"></pre>
+              </div>
+
+              <!-- Empty State -->
+              <div id="emptyStateBox" class="empty-ai-state">
+                <i data-lucide="sparkles" class="icon-lg"></i>
+                <p>Dán đề bài ở cột trái và viết code C++ ở giữa, sau đó nhấn <strong>CHẤM BÀI</strong> để nhận báo cáo 8 phần chuẩn giám khảo HSG.</p>
+              </div>
+
+              <!-- Analysis Tabs -->
+              <div id="analysisTabsContainer" class="hidden">
+                <div class="analysis-tabs" role="tablist" aria-label="Các phần phân tích">
+                  <button type="button" class="analysis-tab-btn active" data-analysis-tab="overview" role="tab" aria-selected="true">Tổng quan</button>
+                  <button type="button" class="analysis-tab-btn" data-analysis-tab="complexity" role="tab" aria-selected="false">Độ phức tạp</button>
+                  <button type="button" class="analysis-tab-btn" id="tabBtnBugs" data-analysis-tab="bugs" role="tab" aria-selected="false">Lỗi</button>
+                  <button type="button" class="analysis-tab-btn" data-analysis-tab="wrongtests" role="tab" aria-selected="false">Test sai</button>
+                  <button type="button" class="analysis-tab-btn" data-analysis-tab="code" role="tab" aria-selected="false">Code 10/10</button>
+                  <button type="button" class="analysis-tab-btn hidden" id="tabBtnGenTest" data-analysis-tab="gentest" role="tab" aria-selected="false">Sinh Test</button>
+                </div>
+
+                <div class="analysis-panel active" data-analysis-panel="overview" role="tabpanel">
+                  <div id="markdownOverview" class="prose-hsg"></div>
+                </div>
+
+                <div class="analysis-panel" data-analysis-panel="complexity" role="tabpanel">
+                  <div id="markdownComplexity" class="prose-hsg"></div>
+                </div>
+
+                <div class="analysis-panel" data-analysis-panel="bugs" role="tabpanel">
+                  <div id="markdownBugs" class="prose-hsg" style="display:flex;flex-direction:column;gap:8px"></div>
+                </div>
+
+                <div class="analysis-panel" data-analysis-panel="wrongtests" role="tabpanel">
+                  <div id="wrongTestsContainer" class="wrong-tests-wrap"></div>
+                </div>
+
+                <div class="analysis-panel" data-analysis-panel="code" role="tabpanel">
+                  <div id="codeViewerCard" class="code-viewer-card hidden">
+                    <div class="code-viewer-header">
+                      <div class="code-viewer-title">
+                        <i data-lucide="code-2" class="icon-xs"></i>
+                        <span>Code 10/10 cải thiện</span>
+                      </div>
+                      <div class="code-viewer-actions">
+                        <button id="toggleCodeDiffBtn" type="button" class="btn-outline btn-xs" title="So sánh dòng code cũ và mới">Diff</button>
+                        <button id="copyCodeViewerBtn" type="button" class="btn-outline btn-xs">
+                          <i data-lucide="copy" class="icon-xs"></i>
+                          <span>Copy</span>
+                        </button>
+                        <button id="applyCodeBtn" type="button" class="btn-apply-code" title="Áp dụng vào trình soạn thảo">
+                          <i data-lucide="arrow-right-left" class="icon-xs"></i>
+                          <span>Áp dụng</span>
+                        </button>
+                        <button id="undoApplyCodeBtn" type="button" class="btn-outline btn-xs hidden" title="Hoàn tác lần áp dụng gần nhất">Hoàn tác</button>
+                      </div>
+                    </div>
+                    <div class="code-viewer-body">
+                      <pre><code id="codeViewerCode" class="language-cpp"></code></pre>
+                      <div id="codeDiffView" class="code-diff-view hidden"></div>
+                    </div>
+                  </div>
+                  <div id="markdownCode" class="prose-hsg"></div>
+                </div>
+
+                <div class="analysis-panel" data-analysis-panel="gentest" role="tabpanel">
+                  <div id="genTestContainer" class="gentest-wrap"></div>
+                </div>
+              </div>
+
+              <!-- Legacy Markdown fallback -->
+              <div id="markdownOutput" class="prose-hsg hidden"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- FOCUS RESTORE BUTTON -->
+  <button id="focusRestoreBtn" type="button" class="focus-restore-btn hidden" title="Thoát Focus Mode (Esc)">
+    <i data-lucide="minimize-2" class="icon-xs"></i>
+    <span>Thoát Focus</span>
+  </button>
+
+  <!-- HISTORY DRAWER -->
+  <div id="historyDrawer" class="history-drawer-overlay hidden" aria-hidden="true">
+    <div id="historyDrawerBackdrop" class="history-drawer-backdrop"></div>
+    <aside class="history-drawer-panel" role="dialog" aria-label="Lịch sử luyện tập">
+      <div class="history-drawer-header">
+        <div class="ide-col-title">
+          <i data-lucide="history" class="icon-sm text-cyan"></i>
+          <span>Lịch sử luyện tập</span>
+          <span id="historyTotalBadge" class="badge-pill badge-cyan">0 bài</span>
+        </div>
+        <button id="closeHistoryDrawerBtn" type="button" class="icon-btn-sm" title="Đóng (Esc)" aria-label="Đóng lịch sử">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+      </div>
+      <div id="historyPanel" class="history-drawer-body">
+        <div class="drawer-tabs" role="tablist" aria-label="Chế độ xem lịch sử">
+          <button type="button" class="drawer-tab-btn active" data-drawer-tab="list" role="tab" aria-selected="true">Danh sách</button>
+          <button type="button" class="drawer-tab-btn" data-drawer-tab="analytics" role="tab" aria-selected="false">Thống kê học tập</button>
+        </div>
+        <div id="historyAnalyticsPanel" class="hidden" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="historyListWrap" style="display:flex;flex-direction:column;gap:10px">
+        <div id="topicStatsStrip" class="topic-stats-strip hidden"></div>
+        <div class="history-filters-grid">
+          <input id="historySearchInput" class="history-search-input" type="search" placeholder="Tìm theo tên bài, thuật toán hoặc chủ đề..." aria-label="Tìm trong lịch sử" />
+          <div class="history-filters-row">
+            <select id="historyTopicFilter" aria-label="Lọc theo chủ đề">
+              <option value="ALL">Chủ đề (0)</option>
+            </select>
+            <select id="historyScoreFilter" aria-label="Lọc theo điểm">
+              <option value="ALL">Mọi điểm</option>
+              <option value="HIGH">≥ 8.0</option>
+              <option value="MED">5.0 – 7.9</option>
+              <option value="LOW">&lt; 5.0</option>
+            </select>
+            <select id="historyTimeFilter" aria-label="Lọc theo thời gian">
+              <option value="ALL">Mọi lúc</option>
+              <option value="TODAY">Hôm nay</option>
+              <option value="7D">7 ngày</option>
+              <option value="30D">30 ngày</option>
+            </select>
+          </div>
+        </div>
+        <div id="historyListContainer" class="history-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- COMMAND PALETTE (Ctrl+K) -->
+  <div id="commandPaletteOverlay" class="palette-overlay hidden" aria-hidden="true">
+    <div id="commandPaletteBackdrop" class="palette-backdrop"></div>
+    <div class="palette-panel" role="dialog" aria-label="Bảng lệnh nhanh">
+      <div class="palette-input-wrap">
+        <i data-lucide="search" class="icon-sm text-cyan"></i>
+        <input id="commandPaletteInput" class="palette-input" type="text" placeholder="Gõ lệnh (vd: chạy, chấm, snippet, diff, pdf...)" autocomplete="off" />
+        <kbd class="palette-kbd">Esc</kbd>
+      </div>
+      <div id="commandPaletteList" class="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- COMPLEXITY / TLE ESTIMATOR MODAL -->
+  <div id="complexityModalOverlay" class="palette-overlay hidden" aria-hidden="true">
+    <div id="complexityModalBackdrop" class="palette-backdrop"></div>
+    <div class="palette-panel" role="dialog" aria-label="Ước lượng độ phức tạp Big-O" style="width:620px">
+      <div class="history-drawer-header">
+        <div class="ide-col-title"><i data-lucide="gauge" class="icon-sm text-cyan"></i><span>Ước lượng Big-O / TLE / MLE</span></div>
+        <button id="closeComplexityBtn" type="button" class="icon-btn-sm" aria-label="Đóng"><i data-lucide="x" class="icon-sm"></i></button>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px">
+          <label class="field-label"><span>Giới hạn N (vd: 10^5, 200000)</span><input id="cxInputN" type="text" value="10^5" /></label>
+          <label class="field-label"><span>Time Limit (giây)</span><input id="cxInputTL" type="number" step="0.1" min="0.2" max="10" value="1" /></label>
+          <label class="field-label"><span>Memory (MB)</span><input id="cxInputMem" type="number" min="16" max="2048" value="256" /></label>
+        </div>
+        <div id="cxMemResult" style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.78rem;color:var(--fg-body)"></div>
+        <div class="table-scroll-wrap">
+          <table class="hsg-table">
+            <thead><tr><th>Độ phức tạp</th><th>~Số phép toán</th><th>Đánh giá (10⁸/s)</th><th>Thuật toán tiêu biểu</th></tr></thead>
+            <tbody id="cxTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="statusToast" class="status-toast hidden" role="status" aria-live="polite"></div>
+</body>
+
+</html>

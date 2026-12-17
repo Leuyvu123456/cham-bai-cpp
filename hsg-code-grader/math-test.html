@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSG Code Grader — KaTeX Math Rendering Test Suite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    body {
+      background: #070B14;
+      color: #EAF2FF;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      margin: 0;
+      padding: 28px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .top h1 { margin: 0; font-size: 20px; }
+    .back-link {
+      color: #38BDF8;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+    }
+    .summary-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(16, 27, 45, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: rgba(16, 27, 45, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #94A3B8;
+      margin-bottom: 8px;
+    }
+    .status-pass { color: #34D399; font-weight: 600; }
+    .status-fail { color: #F87171; font-weight: 600; }
+    .raw {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+    .section {
+      background: rgba(16, 27, 45, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section h2 {
+      font-size: 15px;
+      margin: 0 0 10px 0;
+      color: #38BDF8;
+    }
+    pre {
+      background: #0B1220;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>HSG Code Grader — KaTeX Math Rendering Test Suite</h1>
+      <a class="back-link" href="index.html">← Quay lại HSG Code Grader</a>
+    </div>
+    <div id="summary" class="summary-bar">Đang chạy kiểm thử KaTeX...</div>
+
+    <h2 style="font-size:15px;margin:0 0 10px 0;color:#38BDF8">8 biểu thức bắt buộc</h2>
+    <div id="coreGrid" class="grid"></div>
+
+    <div class="section">
+      <h2>Chuẩn hóa Big-O thô (Legacy / Plain-text → LaTeX)</h2>
+      <div id="normGrid" class="grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>Markdown hỗn hợp: Tiếng Việt + Inline + Block + Bảng + Code C++ + Lỗi LaTeX</h2>
+      <div id="mdPreview" class="prose-hsg"></div>
+    </div>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script defer src="js/math.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const coreTests = [
+        { id: "Test 1", tex: "O(N^2 \\sqrt{\\max(A_i)})" },
+        { id: "Test 2", tex: "O(N \\log N + K\\sqrt{N})" },
+        { id: "Test 3", tex: "\\sum_{i=1}^{N} A_i" },
+        { id: "Test 4", tex: "T(N) = \\frac{N(N+1)}{2}" },
+        { id: "Test 5", tex: "\\max_{1 \\leq i \\leq N} A_i" },
+        { id: "Test 6", tex: "O(2^N \\cdot N)" },
+        { id: "Test 7", tex: "\\sqrt{N^2 + M^2}" },
+        { id: "Test 8", tex: "\\Theta(N \\log N)" },
+      ];
+
+      let passCount = 0;
+      const coreGrid = document.getElementById("coreGrid");
+      for (const t of coreTests) {
+        const html = window.HSG.math.renderLatexToHtml(t.tex, true);
+        const ok = html.includes("katex") && !html.includes("data-math-error");
+        if (ok) passCount++;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head">
+            <strong>${t.id}</strong>
+            <span class="${ok ? "status-pass" : "status-fail"}">${ok ? "PASS" : "FAIL"}</span>
+          </div>
+          <div>${html}</div>
+          <div class="raw">${t.tex}</div>
+        `;
+        coreGrid.appendChild(card);
+      }
+
+      const normTests = [
+        "O(N^2 * sqrt(max(A_i)))",
+        "O(N log N + K * sqrt(N))",
+        "O(N^2)",
+        "Θ(N log N)",
+      ];
+      const normGrid = document.getElementById("normGrid");
+      for (const raw of normTests) {
+        const latex = window.HSG.math.normalizeComplexityToLatex(raw);
+        const html = window.HSG.math.renderMathTextHtml(raw, { normalizeComplexity: true });
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head"><strong>Input thô</strong><span class="status-pass">NORMALIZED</span></div>
+          <div>${html}</div>
+          <div class="raw">Raw: ${raw}<br/>LaTeX: ${latex}</div>
+        `;
+        normGrid.appendChild(card);
+      }
+
+      const sampleMd = [
+        "### Phân tích độ phức tạp & Code C++",
+        "",
+        "Với mảng $A_1, A_2, \\ldots, A_N$ thỏa mãn $1 \\leq A_i \\leq 10^9$, thuật toán dùng \\(O(N^2 \\sqrt{\\max(A_i)})\\) sẽ bị **TLE** khi $N = 10^5$.",
+        "",
+        "Giá trị cần giữ: chi phí \\$100 không được biến thành công thức toán học.",
+        "",
+        "$$",
+        "T(N) = O\\left(N \\log N + \\sum_{i=1}^{N} \\sqrt{A_i}\\right)",
+        "$$",
+        "",
+        "\\[",
+        "dp[i] = \\min_{1 \\leq j < i} \\left(dp[j] + \\frac{(S_i - S_j)^2}{2}\\right)",
+        "\\]",
+        "",
+        "| Subtask | Ràng buộc | Độ phức tạp | Trạng thái |",
+        "| --- | --- | --- | --- |",
+        "| 1 | $N \\leq 10^3$ | $O(N^2)$ | Đạt |",
+        "| 2 | $N \\leq 10^5$ | $\\Theta(N \\log N)$ | Tối ưu |",
+        "",
+        "Đoạn code C++ bên cạnh (không được render `$` hay `_` thành LaTeX):",
+        "",
+        "```cpp",
+        "long long sum_a = 0; // $a_i * b_i$ must stay raw code",
+        "for (int i = 0; i < n; ++i) sum_a += a[i] * a[i];",
+        "double root = sqrt((double)max_val);",
+        "```",
+        "",
+        "Ký tự đặc biệt: tập hợp $\\{1, 2, \\ldots, N\\} \\subset \\mathbb{N}$, căn bậc ba $\\sqrt[3]{N}$.",
+        "",
+        "Kiểm tra fallback khi LaTeX sai cú pháp: $\\frac{1}{2 + $ (không gây crash toàn trang).",
+      ].join("\n");
+
+      const mdPreview = document.getElementById("mdPreview");
+      window.HSG.math.renderMarkdownWithMath(mdPreview, sampleMd);
+
+      const codeText = mdPreview.querySelector("pre code")?.textContent || "";
+      const codePreserved = codeText.includes("sum_a += a[i] * a[i]") && codeText.includes("$a_i * b_i$");
+      const summary = document.getElementById("summary");
+      summary.innerHTML = `<strong>Kết quả:</strong> ${passCount}/${coreTests.length} biểu thức bắt buộc PASS &nbsp;|&nbsp; Code block được bảo toàn: <span class="${codePreserved ? "status-pass" : "status-fail"}">${codePreserved ? "PASS" : "FAIL"}</span>`;
+    });
+  </script>
+</body>
+</html>
