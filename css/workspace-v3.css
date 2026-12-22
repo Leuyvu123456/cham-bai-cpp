@@ -1,0 +1,413 @@
+/* ==========================================================================
+   workspace-v3.css — Three-Panel Coding Workspace (Master Prompt V3)
+   Default: Cột trái 27% (Đề bài | Lịch sử) | Giữa 46% (Editor 70% / I/O 30%) | Phải 27% (AI Review)
+   Performance-First: Pure CSS Grid, transform/opacity only, zero WebGL/blur spam
+   ========================================================================== */
+
+.v3-three-panel-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-height));
+  min-height: 560px;
+}
+
+.v3-workspace-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns:
+    minmax(220px, var(--v3-left-pct, 27%))
+    6px
+    minmax(300px, 1fr)
+    6px
+    minmax(240px, var(--v3-right-pct, 27%));
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.v3-col {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.v3-col--left {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+}
+
+.v3-col--center {
+  display: grid;
+  grid-template-rows: minmax(180px, var(--v3-center-editor-pct, 70%)) 6px minmax(110px, 1fr);
+  background: var(--bg-primary);
+}
+
+.v3-col--right {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+}
+
+/* Override legacy flex rules when mounted inside V3 columns */
+.v3-col--center .sandbox-editor-pane {
+  grid-column: auto;
+  grid-row: 1;
+  border-left: none;
+  border-right: none;
+  min-height: 0;
+}
+
+.v3-col--center .sandbox-io-grid {
+  grid-row: 3;
+  flex: none;
+  min-height: 0;
+  height: 100%;
+  border-bottom: none;
+}
+
+.v3-col--right .inspector-panel {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Dividers (2 vertical + 1 horizontal) with subtle #3B82F6 hover glow
+   -------------------------------------------------------------------------- */
+.v3-divider {
+  position: relative;
+  background: var(--border);
+  user-select: none;
+  touch-action: none;
+  transition: background-color 140ms ease;
+  z-index: 5;
+}
+
+.v3-divider--vertical {
+  cursor: col-resize;
+}
+
+.v3-divider--horizontal {
+  grid-row: 2;
+  cursor: row-resize;
+}
+
+.v3-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  transition: background-color 140ms ease;
+}
+
+.v3-divider--vertical::after {
+  width: 2px;
+  height: 32px;
+}
+
+.v3-divider--horizontal::after {
+  width: 36px;
+  height: 2px;
+}
+
+.v3-divider:hover,
+.v3-divider:focus-visible,
+.v3-divider.is-dragging {
+  background: #3B82F6;
+  outline: none;
+}
+
+.v3-divider:hover::after,
+.v3-divider.is-dragging::after {
+  background: #DBEAFE;
+}
+
+body.v3-resizing {
+  user-select: none;
+  cursor: grabbing;
+}
+
+/* --------------------------------------------------------------------------
+   Focus Modes (pure CSS, zero DOM re-mount, zero editor re-init)
+   -------------------------------------------------------------------------- */
+.v3-three-panel-shell[data-focus-mode="editor"] .v3-workspace-grid {
+  grid-template-columns: 0px 0px 1fr 0px 0px;
+}
+.v3-three-panel-shell[data-focus-mode="editor"] .v3-col--left,
+.v3-three-panel-shell[data-focus-mode="editor"] .v3-col--right,
+.v3-three-panel-shell[data-focus-mode="editor"] .v3-divider--vertical {
+  visibility: hidden;
+  pointer-events: none;
+  border: none;
+}
+
+.v3-three-panel-shell[data-focus-mode="problem"] .v3-workspace-grid {
+  grid-template-columns: minmax(360px, 60%) 6px minmax(260px, 1fr) 0px 0px;
+}
+.v3-three-panel-shell[data-focus-mode="problem"] .v3-col--right,
+.v3-three-panel-shell[data-focus-mode="problem"] #v3-divider-right {
+  visibility: hidden;
+  pointer-events: none;
+  border: none;
+}
+
+.v3-three-panel-shell[data-focus-mode="ai"] .v3-workspace-grid {
+  grid-template-columns: 0px 0px minmax(260px, 38%) 6px minmax(360px, 1fr);
+}
+.v3-three-panel-shell[data-focus-mode="ai"] .v3-col--left,
+.v3-three-panel-shell[data-focus-mode="ai"] #v3-divider-left {
+  visibility: hidden;
+  pointer-events: none;
+  border: none;
+}
+
+/* Focus Controls in Toolbar */
+.v3-focus-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+}
+
+.v3-focus-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.v3-focus-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.v3-focus-btn.is-active {
+  color: #5DDCFF;
+  background: rgba(59, 130, 246, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   Left Column: Đề bài & Lịch sử Tabs
+   -------------------------------------------------------------------------- */
+.v3-col-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface-2, #0F1E38);
+  flex-shrink: 0;
+}
+
+.v3-col-tab {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.v3-col-tab:hover {
+  color: var(--text-primary);
+}
+
+.v3-col-tab.is-active {
+  color: #5DDCFF;
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(93, 220, 255, 0.28);
+}
+
+.v3-col-focus-icon {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.v3-col-focus-icon:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.v3-col-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.v3-left-panel .problem-panel {
+  border: none;
+  background: transparent;
+}
+
+.v3-left-panel .ps-textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+/* History Panel */
+.v3-history-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.v3-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v3-history-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(9, 19, 38, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v3-history-item--note {
+  border-left: 2px solid #2563EB;
+}
+
+.v3-history-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.v3-history-score {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5DDCFF;
+}
+
+.v3-history-note-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.v3-history-verdict {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.v3-history-summary {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.v3-history-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-disabled);
+}
+
+.v3-history-empty {
+  padding: 16px 10px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.v3-history-empty-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+/* Click-to-jump-to-line flash indicator */
+.ai-bug-card-head .field-hint {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(93, 220, 255, 0.6);
+}
+
+.editor-active-line.is-jump-flash {
+  background: rgba(59, 130, 246, 0.28) !important;
+  box-shadow: inset 2px 0 0 #3B82F6;
+}
+
+/* Responsive Tablet / Mobile Stack */
+@media (max-width: 980px) {
+  .v3-three-panel-shell {
+    height: auto;
+    min-height: 100vh;
+  }
+  .v3-workspace-grid {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .v3-divider {
+    display: none;
+  }
+  .v3-col--left,
+  .v3-col--center,
+  .v3-col--right {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    min-height: 360px;
+  }
+  .v3-col--center {
+    display: flex;
+    flex-direction: column;
+  }
+  .v3-col--center .sandbox-editor-pane {
+    min-height: 320px;
+  }
+  .v3-col--center .sandbox-io-grid {
+    min-height: 180px;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-divider,
+  .v3-divider::after,
+  .v3-focus-btn {
+    transition: none !important;
+  }
+}

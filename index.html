@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="vi" data-accent="sky-cyan">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HSG TIN C++ & CP TRACKER — Môi trường luyện thi Học sinh giỏi Tin học C++17 và theo dõi tiến độ Codeforces / VNOJ.">
+  <meta name="theme-color" content="#050C1B">
+  <title>HSG TIN C++ &amp; CP TRACKER</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/workspace-v3.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer crossorigin="anonymous"></script>
+  <script src="js/model-registry.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/compiler.js" defer></script>
+  <script src="js/tracker-cf.js" defer></script>
+  <script src="js/tracker-vnoj.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/editor.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/score-card.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/workspace-layout.js" defer></script>
+  <script src="js/refactor-enhancements.js" defer></script>
+  <script src="js/vip-suite.js" defer></script>
+  <link rel="stylesheet" href="css/bento-visual.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- SVG Icon Sprite (Lucide-style, stroke-width 1.75) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ic-code-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <path d="m10 9-3 3 3 3"/>
+        <path d="m14 9 3 3-3 3"/>
+      </symbol>
+      <symbol id="ic-layout-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="9" rx="1"/>
+        <rect x="14" y="3" width="7" height="5" rx="1"/>
+        <rect x="14" y="12" width="7" height="9" rx="1"/>
+        <rect x="3" y="16" width="7" height="5" rx="1"/>
+      </symbol>
+      <symbol id="ic-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 17 10 11 4 5"/>
+        <line x1="12" y1="19" x2="20" y2="19"/>
+      </symbol>
+      <symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </symbol>
+      <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </symbol>
+      <symbol id="ic-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+        <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+        <path d="M3 12a9 3 0 0 0 18 0"/>
+      </symbol>
+      <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </symbol>
+      <symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </symbol>
+      <symbol id="ic-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="5" width="14" height="14" rx="2"/>
+      </symbol>
+      <symbol id="ic-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6"/>
+        <path d="M10 3v6.4L4.4 18.6A2 2 0 0 0 6.1 21h11.8a2 2 0 0 0 1.7-2.4L14 9.4V3"/>
+        <path d="M7 15h10"/>
+      </symbol>
+      <symbol id="ic-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+        <line x1="7" y1="12" x2="17" y2="12"/>
+      </symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </symbol>
+      <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </symbol>
+      <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+      </symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </symbol>
+      <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </symbol>
+      <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </symbol>
+      <symbol id="ic-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="m9 12 2 2 4-4"/>
+      </symbol>
+      <symbol id="ic-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </symbol>
+      <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15 14"/>
+      </symbol>
+      <symbol id="ic-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+        <rect x="9" y="9" width="6" height="6"/>
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+      </symbol>
+      <symbol id="ic-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </symbol>
+      <symbol id="ic-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="6" width="8" height="14" rx="4"/>
+        <path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4"/>
+        <path d="m10 4 1 2M14 4l-1 2"/>
+      </symbol>
+      <symbol id="ic-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-6.22-8.56"/>
+      </symbol>
+      <symbol id="ic-bar-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/>
+        <path d="M7 16v-4"/>
+        <path d="M12 16V8"/>
+        <path d="M17 16v-6"/>
+      </symbol>
+      <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="5"/>
+        <circle cx="12" cy="12" r="1.5"/>
+      </symbol>
+      <symbol id="ic-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </symbol>
+      <symbol id="ic-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+        <polyline points="16 7 22 7 22 13"/>
+      </symbol>
+      <symbol id="ic-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+      </symbol>
+      <symbol id="ic-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"/>
+        <polyline points="8 6 2 12 8 18"/>
+      </symbol>
+      <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+        <polyline points="2 17 12 22 22 17"/>
+        <polyline points="2 12 12 17 22 12"/>
+      </symbol>
+      <symbol id="ic-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/>
+        <line x1="10" y1="14" x2="21" y2="3"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <div class="brand-mark" aria-label="HSG TIN C++ &amp; CP TRACKER">
+          <svg class="brand-icon" aria-hidden="true"><use href="#ic-code-box"></use></svg>
+          <span class="brand-title">HSG TIN C++</span>
+          <span class="brand-sub">TRACKER</span>
+        </div>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-breadcrumb" id="header-breadcrumb">Overview</span>
+      </div>
+
+      <div class="header-right">
+        <button
+          type="button"
+          id="status-local-runner"
+          class="status-pill status-pill--checking"
+          data-status="checking"
+          aria-label="Trạng thái Local Runner g++: Checking"
+          title="Local Runner (g++): Đang ở trạng thái Checking — chưa xác minh kết nối thực tế."
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Local:</span>
+          <span class="status-text">Checking</span>
+        </button>
+
+        <button
+          type="button"
+          id="status-cloud-runner"
+          class="status-pill status-pill--idle"
+          data-status="ready"
+          aria-label="Trạng thái Cloud Runner Wandbox: Ready (chưa kiểm tra)"
+          title="Cloud Runner (Wandbox): Ready — chưa kiểm tra kết nối thực tế."
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">Cloud:</span>
+          <span class="status-text">Ready</span>
+        </button>
+
+        <div class="focus-timer-pill" id="focus-timer-widget" title="Focus Timer luyện thi HSG (45 / 90 phút)">
+          <button type="button" id="focus-timer-mode" class="focus-timer-btn" title="Chuyển 45p / 90p">45p</button>
+          <span id="focus-timer-display" class="focus-timer-time mono">45:00</span>
+          <button type="button" id="focus-timer-toggle" class="focus-timer-btn" title="Bắt đầu / Tạm dừng">▶</button>
+          <button type="button" id="focus-timer-reset" class="focus-timer-btn" title="Đặt lại">↺</button>
+        </div>
+
+        <button
+          type="button"
+          id="btn-open-palette"
+          class="btn btn--ghost btn--sm cmd-palette-trigger"
+          title="Command Palette (Ctrl+K)"
+          aria-label="Mở Command Palette"
+        >
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-search"></use></svg>
+          <span class="cmd-trigger-label">Tìm nhanh</span>
+          <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="btn-data-modal"
+            class="btn btn--ghost btn--icon"
+            aria-label="Quản lý dữ liệu JSON (Export / Import)"
+            title="Xuất / Nhập dữ liệu JSON"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#ic-database"></use></svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-settings"
+            class="btn btn--ghost btn--icon"
+            aria-label="Mở cài đặt hệ thống"
+            title="Cài đặt"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation (Desktop & Tablet) -->
+    <aside class="app-sidebar" aria-label="Điều hướng chính">
+      <nav class="sidebar-nav" role="navigation">
+        <button
+          type="button"
+          id="nav-overview"
+          class="nav-item nav-item--active"
+          aria-current="page"
+          data-target="view-overview"
+          title="Overview Dashboard"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#ic-layout-dashboard"></use></svg>
+          <span class="nav-label">Overview</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-sandbox"
+          class="nav-item"
+          data-target="view-sandbox"
+          title="C++ Sandbox &amp; Debugger"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#ic-terminal"></use></svg>
+          <span class="nav-label">C++ Sandbox</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-tracker"
+          class="nav-item"
+          data-target="view-tracker"
+          title="CP Tracker CF / VNOJ"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#ic-activity"></use></svg>
+          <span class="nav-label">CP Tracker</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-meta-label">C++17 · Local + Wandbox</span>
+        <span class="sidebar-meta-sub">Phase 05.1</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main id="main-content" class="app-main" tabindex="-1">
+
+      <!-- ==================================================
+           WORKSPACE 1: OVERVIEW DASHBOARD
+           ================================================== -->
+      <section id="view-overview" class="workspace workspace--active" aria-labelledby="overview-title">
+        <div class="workspace-container">
+          <div class="workspace-header">
+            <div>
+              <h1 id="overview-title" class="page-title">Overview Dashboard</h1>
+              <p class="page-subtitle">Tổng hợp tiến độ luyện thi HSG Tin học C++17 từ Codeforces và VNOJ.</p>
+            </div>
+            <div class="workspace-header-actions">
+              <button type="button" id="btn-export-json" class="btn btn--secondary btn--sm">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-download"></use></svg>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" id="btn-import-json" class="btn btn--secondary btn--sm">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-upload"></use></svg>
+                <span>Import JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 1: Summary Metrics (6 KPI Cards) -->
+          <div class="kpi-grid" role="region" aria-label="Chỉ số tổng quan">
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Tổng bài đã giải</span>
+                <svg class="icon icon--sm metric-icon" aria-hidden="true"><use href="#ic-layers"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--</div>
+              <div class="metric-context">Chưa đồng bộ dữ liệu</div>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Số bài AC</span>
+                <svg class="icon icon--sm metric-icon metric-icon--ac" aria-hidden="true"><use href="#ic-check-circle"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--</div>
+              <div class="metric-context">Tỷ lệ AC: --</div>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Số bài WA / TLE</span>
+                <svg class="icon icon--sm metric-icon metric-icon--warn" aria-hidden="true"><use href="#ic-x-circle"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--</div>
+              <div class="metric-context">Cần kiểm tra lại</div>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Rating Codeforces</span>
+                <svg class="icon icon--sm metric-icon metric-icon--accent" aria-hidden="true"><use href="#ic-trending-up"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--</div>
+              <div class="metric-context">Rank: Chưa xác định</div>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Tổng ngày luyện tập</span>
+                <svg class="icon icon--sm metric-icon" aria-hidden="true"><use href="#ic-calendar"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--</div>
+              <div class="metric-context">Streak hiện tại: --</div>
+            </article>
+
+            <article class="metric-card">
+              <div class="metric-card-header">
+                <span class="metric-label">Tiến độ mục tiêu</span>
+                <svg class="icon icon--sm metric-icon metric-icon--accent" aria-hidden="true"><use href="#ic-target"></use></svg>
+              </div>
+              <div class="metric-value tabular-nums">--%</div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill progress-fill--zero"></div>
+              </div>
+              <div class="metric-context">Mục tiêu: chưa đặt</div>
+            </article>
+          </div>
+
+          <!-- Row 2: Learning Analytics (8/4) -->
+          <div class="grid-row grid-row--analytics">
+            <section class="panel" aria-labelledby="heatmap-heading">
+              <div class="panel-header">
+                <h2 id="heatmap-heading" class="panel-title">Biểu đồ hoạt động luyện tập</h2>
+                <div class="range-switcher" role="group" aria-label="Khoảng thời gian biểu đồ">
+                  <button type="button" class="range-btn" data-range="7d">7 ngày</button>
+                  <button type="button" class="range-btn range-btn--active" data-range="30d">30 ngày</button>
+                  <button type="button" class="range-btn" data-range="12m">12 tháng</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="chart-activity"></div>
+                <div class="heatmap-divider"></div>
+                <div id="chart-heatmap"></div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="weak-topics-heading">
+              <div class="panel-header">
+                <h2 id="weak-topics-heading" class="panel-title">Các chủ đề còn yếu</h2>
+                <span class="panel-meta">Top 5 tags</span>
+              </div>
+              <div id="weak-topics-list" class="panel-body">
+                <div class="empty-state empty-state--compact">
+                  <p class="empty-state-desc">Chưa đủ dữ liệu phân tích tag yếu.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 3: Distributions (6/6) -->
+          <div class="grid-row grid-row--halves">
+            <section class="panel" aria-labelledby="tag-dist-heading">
+              <div class="panel-header">
+                <h2 id="tag-dist-heading" class="panel-title">Phân bố bài giải theo tag</h2>
+                <span class="panel-meta">Click tag để lọc</span>
+              </div>
+              <div id="chart-tags" class="panel-body"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="rating-dist-heading">
+              <div class="panel-header">
+                <h2 id="rating-dist-heading" class="panel-title">Phân bố theo mức rating</h2>
+                <span class="panel-meta">Codeforces AC</span>
+              </div>
+              <div id="chart-rating" class="panel-body"></div>
+            </section>
+          </div>
+
+          <!-- Row 4: Recent Activity & Next Recommended Tasks (7/5) -->
+          <div class="grid-row grid-row--activity">
+            <section class="panel" aria-labelledby="recent-activity-heading">
+              <div class="panel-header">
+                <h2 id="recent-activity-heading" class="panel-title">Hoạt động gần đây</h2>
+                <span class="panel-meta">Tối đa 8 bản ghi</span>
+              </div>
+              <div class="panel-body panel-body--flush">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Bài tập</th>
+                        <th scope="col">Nguồn</th>
+                        <th scope="col">Verdict</th>
+                        <th scope="col" class="col-num">Thời gian</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="4" class="table-empty-cell">
+                          Chưa có hoạt động gần đây. Bắt đầu bằng cách đồng bộ Codeforces hoặc thêm bài VNOJ.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="recommended-heading">
+              <div class="panel-header">
+                <h2 id="recommended-heading" class="panel-title">Bài đề xuất tiếp theo</h2>
+                <span class="panel-meta">Theo tag yếu</span>
+              </div>
+              <div class="panel-body">
+                <div class="empty-state empty-state--compact">
+                  <div class="empty-state-icon">
+                    <svg class="icon icon--lg" aria-hidden="true"><use href="#ic-target"></use></svg>
+                  </div>
+                  <h3 class="empty-state-title">Chưa có đề xuất</h3>
+                  <p class="empty-state-desc">Kết nối handle Codeforces để nhận danh sách bài tiếp theo kèm lý do đề xuất.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 4.5: Stuck Problems (WA/TLE, Review, Bookmark) -->
+          <section class="panel" aria-labelledby="stuck-problems-heading">
+            <div class="panel-header">
+              <h2 id="stuck-problems-heading" class="panel-title">Stuck Problems &amp; Review Queue</h2>
+              <span class="panel-meta">WA/TLE chưa AC · Review · Bookmark</span>
+            </div>
+            <div id="stuck-problems-list" class="panel-body">
+              <div class="empty-state empty-state--compact">
+                <p class="empty-state-desc">Chưa có bài WA/TLE chưa giải, bài đánh dấu review hoặc bookmark.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIP Command Center -->
+          <div class="vip-overview-grid">
+            <section class="panel" aria-labelledby="vip-readiness-heading">
+              <div class="panel-header">
+                <h2 id="vip-readiness-heading" class="panel-title">Readiness Score (Dự đoán HSG)</h2>
+                <span class="panel-meta">Ước lượng luyện tập</span>
+              </div>
+              <div id="vip-readiness-card" class="panel-body"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="vip-anomaly-heading">
+              <div class="panel-header">
+                <h2 id="vip-anomaly-heading" class="panel-title">Conflict &amp; Anomaly Guard</h2>
+                <button type="button" id="vip-btn-fix-cache" class="btn btn--secondary btn--xs">Làm mới cache</button>
+              </div>
+              <div id="vip-anomaly-guard" class="panel-body"></div>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="vip-study-heading">
+            <div class="panel-header">
+              <h2 id="vip-study-heading" class="panel-title">Smart Study Plan (7 ngày tự động)</h2>
+              <span class="panel-meta">Theo tag yếu &amp; bài stuck</span>
+            </div>
+            <div id="vip-study-plan" class="panel-body vip-plan-grid"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="vip-session-heading">
+            <div class="panel-header">
+              <h2 id="vip-session-heading" class="panel-title">Contest Replay / Session Log</h2>
+              <button type="button" id="vip-btn-clear-sessions" class="btn btn--ghost btn--xs">Xóa log</button>
+            </div>
+            <div id="vip-session-log" class="panel-body"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================================================
+           WORKSPACE 2: C++ SANDBOX & DEBUGGER
+           ================================================== -->
+      <section id="view-sandbox" class="workspace" aria-labelledby="sandbox-title" hidden>
+        <div class="sandbox-shell">
+          <!-- Toolbar -->
+          <div class="sandbox-toolbar" role="toolbar" aria-label="Công cụ biên dịch và quản lý mã nguồn C++">
+            <div class="sandbox-toolbar-group sandbox-toolbar-group--context">
+              <h1 id="sandbox-title" class="sandbox-file-title">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-code"></use></svg>
+                <span>main.cpp</span>
+              </h1>
+              <select id="sandbox-cpp-standard" class="select select--xs mono" aria-label="Chọn chuẩn biên dịch C++" title="Chuẩn biên dịch C++">
+                <option value="c++11">C++11</option>
+                <option value="c++14">C++14</option>
+                <option value="c++17" selected>C++17</option>
+                <option value="c++20">C++20</option>
+              </select>
+            </div>
+
+            <div class="sandbox-toolbar-group sandbox-toolbar-group--actions">
+              <button type="button" id="btn-run" class="btn btn--primary btn--sm" title="Biên dịch và chạy code (Ctrl+Enter)">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-play"></use></svg>
+                <span>Run</span>
+              </button>
+
+              <button type="button" id="btn-stop" class="btn btn--destructive btn--sm" disabled title="Dừng tiến trình đang chạy">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-square"></use></svg>
+                <span>Stop</span>
+              </button>
+
+              <button type="button" id="btn-toggle-io-template" class="btn btn--secondary btn--sm" title="Chuyển đổi template I/O chuẩn HSG (stdin/stdout ↔ freopen TASK.INP/OUT)">
+                <span>I/O: stdin</span>
+              </button>
+
+              <button type="button" id="btn-open-stress-test" class="btn btn--secondary btn--sm" title="Chạy Stress Test so sánh code chính vs code trâu">
+                <span>Stress Test</span>
+              </button>
+
+              <button type="button" id="btn-edge-test" class="btn btn--secondary btn--sm" title="Chạy bộ Test Case &amp; Edge Cases">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-flask"></use></svg>
+                <span>Edge Test</span>
+              </button>
+
+              <button type="button" id="btn-analyze" class="btn btn--secondary btn--sm" title="Phân tích tĩnh mã nguồn C++" hidden style="display:none!important">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-scan"></use></svg>
+                <span>Analyze</span>
+              </button>
+            </div>
+
+            <div class="sandbox-toolbar-group sandbox-toolbar-group--utils">
+              <button type="button" id="btn-upload-code" class="btn btn--ghost btn--icon" aria-label="Tải tệp .cpp từ máy" title="Mở tệp .cpp">
+                <svg class="icon" aria-hidden="true"><use href="#ic-upload"></use></svg>
+              </button>
+
+              <button type="button" id="btn-download-code" class="btn btn--ghost btn--icon" aria-label="Tải mã nguồn xuống .cpp" title="Lưu tệp .cpp">
+                <svg class="icon" aria-hidden="true"><use href="#ic-download"></use></svg>
+              </button>
+
+              <button type="button" id="btn-copy-code" class="btn btn--ghost btn--icon" aria-label="Sao chép mã nguồn" title="Copy code">
+                <svg class="icon" aria-hidden="true"><use href="#ic-copy"></use></svg>
+              </button>
+
+              <button type="button" id="btn-reset-layout" class="btn btn--ghost btn--xs" title="Đặt lại tỷ lệ chia khung Editor / Console">Reset Layout</button>
+              <button type="button" id="btn-clear-code" class="btn btn--ghost btn--icon btn--ghost-danger" aria-label="Xóa / đặt lại mã nguồn" title="Reset code">
+                <svg class="icon" aria-hidden="true"><use href="#ic-trash"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Problem Statement Panel (Phase 05.1) -->
+          <details id="problem-statement-panel" class="problem-panel" open>
+            <summary class="problem-panel-summary">
+              <span class="problem-panel-title">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-layers"></use></svg>
+                <span>PROBLEM STATEMENT</span>
+              </span>
+              <span class="problem-panel-meta">
+                <span id="ps-file-status" class="ps-status-chip ps-status-chip--idle">Chưa có tệp</span>
+                <span id="ps-file-info" class="field-hint mono"></span>
+              </span>
+            </summary>
+            <div class="problem-panel-body">
+              <div class="problem-panel-controls">
+                <input type="text" id="ps-problem-name" class="input ps-name-input" placeholder="Tên bài (vd: Dãy con tăng dài nhất / CF 1899A)">
+                <div class="panel-header-actions">
+                  <button type="button" id="btn-ps-upload" class="btn btn--secondary btn--sm">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-upload"></use></svg>
+                    <span>Upload Problem</span>
+                  </button>
+                  <button type="button" id="btn-ps-paste" class="btn btn--ghost btn--sm">Paste</button>
+                  <button type="button" id="btn-ps-clear" class="btn btn--ghost btn--sm btn--ghost-danger">Clear</button>
+                </div>
+              </div>
+              <input type="file" id="input-ps-file" class="sr-only" accept=".txt,.md,.cpp,.pdf,.png,.jpg,.jpeg">
+              <textarea
+                id="ps-statement"
+                class="input ps-textarea"
+                rows="4"
+                placeholder="Dán toàn bộ đề bài vào đây: mô tả, Input, Output, Constraints, ví dụ..."
+              ></textarea>
+              <div id="ps-image-preview" class="ps-image-preview" hidden></div>
+            </div>
+          </details>
+
+          <!-- Split Pane Body -->
+          <div class="sandbox-split">
+            <!-- Left Pane: Code Editor -->
+            <div class="sandbox-editor-pane">
+              <div class="pane-label-bar editor-toolbar-bar">
+                <div class="editor-toolbar-left">
+                  <label for="code-editor" class="pane-label">Code Editor</label>
+                  <span class="pane-label-meta mono">C++17</span>
+                </div>
+                <div class="editor-toolbar-right">
+                  <button type="button" id="btn-editor-format" class="btn btn--ghost btn--xs" title="Định dạng thụt lề C++17">Format</button>
+                  <button type="button" id="btn-explain-selection" class="btn btn--ghost btn--xs" title="AI giải thích đoạn code đang bôi đen">Explain Selection</button>
+                  <button type="button" id="btn-toggle-find" class="btn btn--ghost btn--xs" title="Tìm kiếm / Thay thế (Ctrl+F)">Find</button>
+                  <button type="button" id="btn-editor-wrap" class="btn btn--ghost btn--xs" aria-pressed="false" title="Bật/tắt Word Wrap">Wrap</button>
+                  <label for="editor-font-size" class="sr-only">Cỡ chữ editor</label>
+                  <select id="editor-font-size" class="select select--xs" title="Cỡ chữ editor">
+                    <option value="12">12px</option>
+                    <option value="13" selected>13px</option>
+                    <option value="14">14px</option>
+                    <option value="15">15px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                  </select>
+                  <label for="editor-theme-select" class="sr-only">Theme editor</label>
+                  <select id="vip-snippet-select" class="select select--xs" title="Chèn nhanh snippet thuật toán HSG">
+                    <option value="">+ Snippet HSG</option>
+                    <option value="hsg">Template HSG (freopen + TASK)</option>
+                    <option value="dsu">DSU (Union-Find)</option>
+                    <option value="segtree">Segment Tree (Sum)</option>
+                    <option value="dijkstra">Dijkstra</option>
+                    <option value="sieve">Sieve Eratosthenes</option>
+                    <option value="modpow">ModPow (1e9+7)</option>
+                    <option value="bs">Binary Search Answer</option>
+                  </select>
+                                    <select id="editor-theme-select" class="select select--xs" title="Chủ đề màu syntax">
+                    <option value="midnight-blue">Midnight Blue</option>
+                    <option value="dracula">Dracula</option>
+                    <option value="github-dark">GitHub Dark</option>
+                    <option value="monokai">Monokai</option>
+                  </select>
+                </div>
+              </div>
+              <div id="editor-find-bar" class="editor-find-bar" hidden>
+                <input type="text" id="editor-find-input" class="input input--sm input--mono" placeholder="Tìm...">
+                <input type="text" id="editor-replace-input" class="input input--sm input--mono" placeholder="Thay bằng...">
+                <button type="button" id="btn-find-next" class="btn btn--secondary btn--xs">Next</button>
+                <button type="button" id="btn-replace-all" class="btn btn--secondary btn--xs">Replace All</button>
+                <button type="button" id="btn-close-find" class="btn btn--ghost btn--xs">Đóng</button>
+              </div>
+              <div id="vip-freopen-guard" class="vip-guard-bar" hidden>
+                <span id="vip-freopen-guard-text" class="vip-guard-text"></span>
+                <button type="button" id="vip-btn-clean-oj" class="btn btn--secondary btn--xs" title="Sao chép code sạch đã bỏ freopen để nộp CF/OJ">Clean for CF/OJ</button>
+              </div>
+              <div id="vip-resource-bar" class="vip-resource-bar">
+                <div class="vip-res-item">
+                  <span class="field-hint">Time Budget (1.0s)</span>
+                  <div class="vip-prog"><div id="vip-res-time-fill" class="vip-prog-fill" style="width:0%"></div></div>
+                  <span id="vip-res-time-label" class="mono field-hint">0%</span>
+                </div>
+                <div class="vip-res-item">
+                  <span class="field-hint">Mem Budget (256MB)</span>
+                  <div class="vip-prog"><div id="vip-res-mem-fill" class="vip-prog-fill" style="width:0%"></div></div>
+                  <span id="vip-res-mem-label" class="mono field-hint">0%</span>
+                </div>
+                <span id="vip-endl-warning" class="out-stat-pill out-stat-ce" hidden>⚠ endl trong vòng lặp</span>
+              </div>
+              <div id="editor-frame" class="editor-frame" data-editor-theme="midnight-blue">
+                <div class="editor-gutter" aria-hidden="true">1</div>
+                <div class="editor-code-wrap">
+                  <div id="editor-active-line" class="editor-active-line" aria-hidden="true"></div>
+                  <pre id="code-highlight-layer" class="code-highlight-layer" aria-hidden="true"></pre>
+                  <textarea
+                    id="code-editor"
+                    class="code-textarea code-textarea--overlay"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="Trình soạn thảo mã nguồn C++17"
+                    placeholder="// Nhập mã nguồn C++17 tại đây hoặc nhấn Upload để nạp tệp .cpp..."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="sandbox-splitter"
+              class="sandbox-splitter"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Kéo để thay đổi tỷ lệ khung Code Editor và Console"
+              aria-valuemin="30"
+              aria-valuemax="75"
+              aria-valuenow="58"
+              tabindex="0"
+            ></div>
+
+            <!-- Right Pane: I/O + Inspector Tabs -->
+            <div class="sandbox-side-pane">
+              <div class="sandbox-io-grid">
+                <div class="io-box">
+                  <div class="pane-label-bar">
+                    <label for="stdin-input" class="pane-label">Input <span class="mono">(stdin)</span></label>
+                  </div>
+                  <textarea
+                    id="stdin-input"
+                    class="io-textarea"
+                    spellcheck="false"
+                    aria-label="Dữ liệu đầu vào stdin"
+                    placeholder="Dữ liệu đầu vào tùy chỉnh..."
+                  ></textarea>
+                </div>
+
+                <div class="io-box">
+                  <div class="pane-label-bar">
+                    <span class="pane-label">Output <span class="mono">(stdout)</span></span>
+                  </div>
+                  <div id="output-status-bar" class="output-status-bar" aria-live="polite">
+                    <span class="out-stat-pill out-stat-idle" id="out-stat-verdict">IDLE</span>
+                    <span class="out-stat-meta mono" id="out-stat-time">Time: --</span>
+                    <span class="out-stat-meta mono" id="out-stat-mem">Mem: --</span>
+                  </div>
+                  <pre id="stdout-output" class="io-output" tabindex="0" aria-live="polite">Chưa có kết quả thực thi.</pre>
+                  <div id="vip-error-decoder" class="vip-error-decoder" hidden></div>
+                </div>
+              </div>
+
+              <div class="panel vip-multitest-card" id="vip-multitest-panel">
+                <div class="panel-header">
+                  <h3 class="panel-title" style="font-size:12px;">Multi-Test &amp; Diff Inspector</h3>
+                  <div class="panel-header-actions">
+                    <label class="group-toggle-label" style="font-size:11px;">
+                      <input type="checkbox" id="vip-ignore-ws" checked>
+                      <span>Bỏ qua khoảng trắng/EOL cuối</span>
+                    </label>
+                    <button type="button" id="vip-btn-copy-inp" class="btn btn--ghost btn--xs">Copy as .INP</button>
+                    <button type="button" id="vip-btn-run-batch" class="btn btn--primary btn--xs">Chạy Batch</button>
+                  </div>
+                </div>
+                <div class="panel-body" style="padding:8px 10px;">
+                  <div class="vip-diff-grid">
+                    <textarea id="vip-expected-output" class="io-textarea" rows="3" placeholder="Dán Expected Output để đối chiếu dòng lệch với stdout..."></textarea>
+                    <div id="vip-diff-view" class="vip-diff-view mono">Chưa có kết quả đối chiếu diff.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inspector Tabs -->
+              <div class="inspector-panel">
+                <div class="tabs-bar" role="tablist" aria-label="Kết quả biên dịch, test case và phân tích">
+                  <button
+                    type="button"
+                    id="tab-sandbox-compiler"
+                    class="tab-btn tab-btn--active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="panel-sandbox-compiler"
+                  >
+                    Compiler Log
+                  </button>
+                  <button
+                    type="button"
+                    id="tab-sandbox-tests"
+                    class="tab-btn"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-sandbox-tests"
+                  >
+                    Test Cases
+                  </button>
+                  <button
+                    type="button"
+                    id="tab-sandbox-problem"
+                    class="tab-btn"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-sandbox-problem"
+                   hidden style="display:none!important">
+                    Problem Statement
+                  </button>
+                  <button
+                    type="button"
+                    id="tab-sandbox-ai"
+                    class="tab-btn"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-sandbox-ai"
+                  >
+                    AI Grader
+                  </button>
+                </div>
+
+                <div id="panel-sandbox-compiler" class="tab-panel" role="tabpanel" aria-labelledby="tab-sandbox-compiler">
+                  <pre id="stderr-output" class="io-output io-output--log" tabindex="0" role="alert" aria-live="polite">Chưa có log biên dịch.</pre>
+                </div>
+
+                <div id="panel-sandbox-tests" class="tab-panel" role="tabpanel" aria-labelledby="tab-sandbox-tests" hidden>
+                  <div id="test-results" class="inspector-scroll">
+                    <div class="empty-state empty-state--compact">
+                      <div class="empty-state-icon">
+                        <svg class="icon icon--lg" aria-hidden="true"><use href="#ic-flask"></use></svg>
+                      </div>
+                      <h3 class="empty-state-title">Chưa có test case</h3>
+                      <p class="empty-state-desc">Nhấn Edge Test để chạy kiểm thử và so sánh Expected Output / Actual Output.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="panel-sandbox-problem" class="tab-panel" role="tabpanel" aria-labelledby="tab-sandbox-problem" hidden>
+                  <div class="inspector-scroll form-stack">
+                    <div class="problem-toolbar">
+                      <span class="field-hint">Dán toàn bộ đề bài hoặc điền từng mục (tùy chọn).</span>
+                      <div class="panel-header-actions">
+                        <button type="button" id="btn-upload-problem" class="btn btn--ghost btn--sm">Tải .txt</button>
+                        <button type="button" id="btn-save-problem" class="btn btn--secondary btn--sm">Lưu đề</button>
+                        <button type="button" id="btn-clear-problem" class="btn btn--ghost btn--sm btn--ghost-danger">Xóa</button>
+                      </div>
+                    </div>
+                    <input type="file" id="input-problem-file" class="sr-only" accept=".txt,.md,text/plain">
+                    <div class="form-row-2">
+                      <div class="form-field">
+                        <label for="prob-name" class="field-label">Tên bài</label>
+                        <input type="text" id="prob-name" class="input" placeholder="vd: LIS / Đoạn con lớn nhất">
+                      </div>
+                      <div class="form-row-2">
+                        <div class="form-field">
+                          <label for="prob-time-limit" class="field-label">Time Limit</label>
+                          <input type="text" id="prob-time-limit" class="input input--mono" placeholder="1s">
+                        </div>
+                        <div class="form-field">
+                          <label for="prob-mem-limit" class="field-label">Memory Limit</label>
+                          <input type="text" id="prob-mem-limit" class="input input--mono" placeholder="256MB">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="prob-statement" class="field-label">Đề bài (Problem Statement)</label>
+                      <textarea id="prob-statement" class="input textarea-sm" rows="4" placeholder="Dán nội dung đề bài tại đây..."></textarea>
+                    </div>
+                    <div class="form-row-2">
+                      <div class="form-field">
+                        <label for="prob-input-fmt" class="field-label">Input Format</label>
+                        <textarea id="prob-input-fmt" class="input textarea-sm" rows="2"></textarea>
+                      </div>
+                      <div class="form-field">
+                        <label for="prob-output-fmt" class="field-label">Output Format</label>
+                        <textarea id="prob-output-fmt" class="input textarea-sm" rows="2"></textarea>
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label for="prob-constraints" class="field-label">Constraints</label>
+                      <input type="text" id="prob-constraints" class="input input--mono" placeholder="vd: 1 <= N <= 2*10^5, |a_i| <= 10^9">
+                    </div>
+                    <div class="form-field">
+                      <label for="prob-sample" class="field-label">Sample Input / Output</label>
+                      <textarea id="prob-sample" class="input textarea-sm input--mono" rows="2"></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="panel-sandbox-ai" class="tab-panel" role="tabpanel" aria-labelledby="tab-sandbox-ai" hidden>
+                  <div class="ai-quick-actions" role="group" aria-label="Thao tác AI nhanh">
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="explain_algorithm">Explain Algorithm</button>
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="find_bugs">Find Bugs</button>
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="analyze_complexity">Complexity</button>
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="generate_edge_cases">Edge Cases</button>
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="suggest_optimization">Optimize</button>
+                    <button type="button" class="btn btn--ghost btn--xs ai-quick-btn" data-ai-action="explain_compiler_error">Explain Error</button>
+                  </div>
+                  <div id="ai-analysis" class="inspector-scroll">
+                    <div class="empty-state empty-state--compact">
+                      <div class="empty-state-icon">
+                        <svg class="icon icon--lg" aria-hidden="true"><use href="#ic-scan"></use></svg>
+                      </div>
+                      <h3 class="empty-state-title">Chưa chạy phân tích tĩnh</h3>
+                      <p class="empty-state-desc">Nhấn Analyze để kiểm tra lỗi logic, độ phức tạp, tràn số, lỗi biên và counter-example.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Status Strip -->
+          <footer class="sandbox-statusbar" aria-label="Trạng thái biên dịch và thời gian chạy">
+            <div id="compiler-status" class="status-strip-left" aria-live="polite">
+              <span class="status-dot status-dot--idle" aria-hidden="true"></span>
+              <span>Not Connected — Chưa chạy biên dịch</span>
+            </div>
+            <div id="runtime-display" class="status-strip-right mono tabular-nums">
+              Compile: -- ms · Run: -- ms · Mem: -- KB
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ==================================================
+           WORKSPACE 3: CP TRACKER CF / VNOJ
+           ================================================== -->
+      <section id="view-tracker" class="workspace" aria-labelledby="tracker-title" hidden>
+        <div class="workspace-container">
+          <div class="workspace-header">
+            <div>
+              <h1 id="tracker-title" class="page-title">CP Tracker</h1>
+              <p class="page-subtitle">Theo dõi lịch sử submissions và tiến độ giải bài trên Codeforces &amp; VNOJ.</p>
+            </div>
+          </div>
+
+          <!-- Main Tabs: Codeforces / VNOJ -->
+          <div class="tabs-bar tabs-bar--page" role="tablist" aria-label="Nền tảng Competitive Programming">
+            <button
+              type="button"
+              id="tab-tracker-cf"
+              class="tab-btn tab-btn--active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-tracker-cf"
+            >
+              Codeforces
+            </button>
+            <button
+              type="button"
+              id="tab-tracker-vnoj"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-tracker-vnoj"
+            >
+              VNOJ
+            </button>
+          </div>
+
+          <!-- TAB 1: CODEFORCES -->
+          <div id="panel-tracker-cf" class="tracker-panel" role="tabpanel" aria-labelledby="tab-tracker-cf">
+            <!-- Sync Bar -->
+            <div class="panel control-bar">
+              <div class="field-inline">
+                <label for="cf-handle" class="field-label">Codeforces Handle</label>
+                <input
+                  type="text"
+                  id="cf-handle"
+                  class="input input--mono"
+                  placeholder="vd: tourist"
+                  autocomplete="off"
+                >
+              </div>
+              <div class="control-bar-actions">
+                <button type="button" id="btn-cf-sync" class="btn btn--primary btn--sm">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+                  <span>Sync Codeforces</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CF Rating & Stats -->
+            <div class="tracker-stats-row">
+              <div id="cf-rating" class="panel stat-box">
+                <span class="metric-label">Rating hiện tại</span>
+                <div class="metric-value tabular-nums">--</div>
+                <div class="metric-context">Max rating: --</div>
+              </div>
+              <div id="cf-stats" class="tracker-stats-grid">
+                <div class="metric-card">
+                  <span class="metric-label">Bài AC duy nhất</span>
+                  <div class="metric-value tabular-nums">--</div>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label">Tổng submissions</span>
+                  <div class="metric-value tabular-nums">--</div>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label">Tỷ lệ AC</span>
+                  <div class="metric-value tabular-nums">--%</div>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label">Rating cao nhất đã giải</span>
+                  <div class="metric-value tabular-nums">--</div>
+                </div>
+                <div class="metric-card metric-card--unrated">
+                  <span class="metric-label">Bài Unrated</span>
+                  <div id="cf-unrated-count" class="metric-value tabular-nums">--</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="panel filter-bar">
+              <div class="filter-group">
+                <label for="cf-filter-rating" class="field-label">Rating</label>
+                <select id="cf-filter-rating" class="select">
+                  <option value="">Tất cả mức rating</option>
+                  <option value="800-1100">800 – 1100</option>
+                  <option value="1200-1500">1200 – 1500</option>
+                  <option value="1600-1900">1600 – 1900</option>
+                  <option value="2000+">2000+</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="cf-filter-tag" class="field-label">Tag thuật toán</label>
+                <select id="cf-filter-tag" class="select">
+                  <option value="">Tất cả tags</option>
+                  <option value="implementation">implementation</option>
+                  <option value="greedy">greedy</option>
+                  <option value="dp">dp</option>
+                  <option value="graphs">graphs</option>
+                  <option value="math">math</option>
+                  <option value="data structures">data structures</option>
+                  <option value="binary search">binary search</option>
+                </select>
+              </div>
+
+              <div class="filter-group filter-group--search">
+                <label for="cf-search" class="field-label">Tìm kiếm bài</label>
+                <div class="search-wrap">
+                  <svg class="icon icon--sm search-icon" aria-hidden="true"><use href="#ic-search"></use></svg>
+                  <input type="search" id="cf-search" class="input input--search" placeholder="ID hoặc tên bài...">
+                </div>
+              </div>
+
+              <div class="filter-actions">
+                <button type="button" id="btn-cf-filter" class="btn btn--secondary btn--sm">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-filter"></use></svg>
+                  <span>Lọc</span>
+                </button>
+                <button type="button" id="btn-cf-suggest" class="btn btn--secondary btn--sm">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-target"></use></svg>
+                  <span>Gợi ý bài</span>
+                </button>
+                <button type="button" id="btn-random-practice" class="btn btn--secondary btn--sm" title="Chọn ngẫu nhiên 1 bài chưa AC theo bộ lọc">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-compass"></use></svg>
+                  <span>Random Practice</span>
+                </button>
+                <button type="button" id="btn-cf-view-code" class="btn btn--ghost btn--sm" disabled title="Codeforces public API không trả về source code trực tiếp">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-code"></use></svg>
+                  <span>Xem code</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CF Suggestions -->
+            <section class="panel" aria-labelledby="cf-suggestions-heading">
+              <div class="panel-header">
+                <h2 id="cf-suggestions-heading" class="panel-title">Bài đề xuất tiếp theo (Codeforces)</h2>
+              </div>
+              <div id="cf-suggestions" class="panel-body">
+                <div class="empty-state empty-state--compact">
+                  <p class="empty-state-desc">Đồng bộ handle Codeforces và nhấn “Gợi ý bài” để nhận danh sách bài phù hợp.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- CF Submissions Table -->
+            <section class="panel" aria-labelledby="cf-submissions-heading">
+              <div class="panel-header">
+                <h2 id="cf-submissions-heading" class="panel-title">Lịch sử submissions Codeforces</h2>
+                <div class="panel-header-actions">
+                  <label class="group-toggle-label" title="Gộp các lần nộp cùng Problem ID thành 1 dòng">
+                    <input type="checkbox" id="cf-group-toggle">
+                    <span>Gộp theo bài</span>
+                  </label>
+                  <span class="panel-meta tabular-nums">0 bản ghi</span>
+                </div>
+              </div>
+              <div id="cf-submissions" class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Tên bài</th>
+                      <th scope="col" class="col-num">Rating</th>
+                      <th scope="col">Tags</th>
+                      <th scope="col">Verdict</th>
+                      <th scope="col" class="col-num">Thời gian nộp</th>
+                      <th scope="col">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="7" class="table-empty-cell">
+                        Nhập Codeforces handle và nhấn Sync Codeforces để tải lịch sử submissions.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          
+          <!-- Smart Upsolve Queue -->
+            <section class="panel" aria-labelledby="cf-upsolve-heading">
+              <div class="panel-header">
+                <h2 id="cf-upsolve-heading" class="panel-title">Smart Upsolve Queue</h2>
+                <span class="panel-meta">WA / CE / SKIPPED chưa AC — mở thẳng vào Sandbox</span>
+              </div>
+              <div id="cf-upsolve-queue" class="panel-body upsolve-grid">
+                <p class="field-hint">Đồng bộ Codeforces để tự động lọc các bài WA/CE/SKIPPED cần upsolve.</p>
+              </div>
+            </section>
+
+            <!-- VIP Radar Upsolve -->
+            <div class="vip-overview-grid">
+              <section class="panel" aria-labelledby="vip-taxonomy-heading">
+                <div class="panel-header">
+                  <h2 id="vip-taxonomy-heading" class="panel-title">Failure Taxonomy (Phân loại lỗi)</h2>
+                  <span class="panel-meta">Gắn thẻ &amp; lọc nguyên nhân</span>
+                </div>
+                <div class="panel-body">
+                  <div id="vip-taxonomy-chips" class="vip-chip-row"></div>
+                  <div id="vip-taxonomy-list" style="margin-top:8px;"></div>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="vip-sr-heading">
+                <div class="panel-header">
+                  <h2 id="vip-sr-heading" class="panel-title">Spaced Repetition (1d / 3d / 7d / 21d)</h2>
+                  <span class="panel-meta">Leitner Queue</span>
+                </div>
+                <div id="vip-sr-queue" class="panel-body"></div>
+              </section>
+            </div>
+
+            <section class="panel" aria-labelledby="vip-mastery-heading">
+              <div class="panel-header">
+                <h2 id="vip-mastery-heading" class="panel-title">Tag Mastery Matrix &amp; Prerequisite Hints</h2>
+                <span class="panel-meta">Tỷ lệ AC theo chuyên đề HSG</span>
+              </div>
+              <div id="vip-tag-mastery" class="panel-body vip-mastery-grid"></div>
+            </section>
+
+            
+          <!-- TAB 2: VNOJ -->
+          <div id="panel-tracker-vnoj" class="tracker-panel" role="tabpanel" aria-labelledby="tab-tracker-vnoj" hidden>
+            <!-- Sync Bar -->
+            <div class="panel control-bar">
+              <div class="field-inline">
+                <label for="vnoj-username" class="field-label">VNOJ Username</label>
+                <input
+                  type="text"
+                  id="vnoj-username"
+                  class="input input--mono"
+                  placeholder="vd: username_vnoj"
+                  autocomplete="off"
+                >
+              </div>
+              <div class="control-bar-actions">
+                <button type="button" id="btn-vnoj-sync" class="btn btn--secondary btn--sm">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+                  <span>Thử đồng bộ (Proxy)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Notice Banner for CORS Proxy limitation -->
+            <div id="vnoj-proxy-banner" class="notice-banner notice-banner--warning" role="status">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-alert-triangle"></use></svg>
+              <span>Đồng bộ tự động VNOJ phụ thuộc CORS Proxy nên có thể bị gián đoạn. Biểu mẫu nhập submission thủ công bên dưới luôn hoạt động độc lập.</span>
+            </div>
+
+            <!-- VNOJ Stats -->
+            <div id="vnoj-stats" class="tracker-stats-grid">
+              <div class="metric-card">
+                <span class="metric-label">Tổng bài ghi nhận</span>
+                <div class="metric-value tabular-nums">--</div>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Số bài AC</span>
+                <div class="metric-value tabular-nums">--</div>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Đang luyện (WA/TLE/RE)</span>
+                <div class="metric-value tabular-nums">--</div>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Nhập tay / Đồng bộ</span>
+                <div class="metric-value tabular-nums">-- / --</div>
+              </div>
+            </div>
+
+            <!-- VNOJ Split: Manual Form + Submissions Table -->
+            <div class="vnoj-grid">
+              <section class="panel" aria-labelledby="vnoj-form-heading">
+                <div class="panel-header">
+                  <h2 id="vnoj-form-heading" class="panel-title">Nhập submission thủ công</h2>
+                </div>
+                <form id="vnoj-manual-form" class="panel-body form-stack" novalidate>
+                  <div class="form-field">
+                    <label for="vnoj-problem-name" class="field-label">Mã / Tên bài</label>
+                    <input type="text" id="vnoj-problem-name" class="input" placeholder="vd: beds / Dãy con tăng dài nhất" required>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="vnoj-problem-url" class="field-label">URL bài tập (tùy chọn)</label>
+                    <input type="url" id="vnoj-problem-url" class="input input--mono" placeholder="https://oj.vnoi.info/problem/...">
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="vnoj-verdict" class="field-label">Trạng thái (Verdict)</label>
+                      <select id="vnoj-verdict" class="select">
+                        <option value="AC">AC — Accepted</option>
+                        <option value="WA">WA — Wrong Answer</option>
+                        <option value="TLE">TLE — Time Limit</option>
+                        <option value="MLE">MLE — Memory Limit</option>
+                        <option value="CE">CE — Compile Error</option>
+                        <option value="RE">RE — Runtime Error</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="vnoj-date" class="field-label">Ngày làm</label>
+                      <input type="date" id="vnoj-date" class="input input--mono">
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="vnoj-tags" class="field-label">Tag thuật toán</label>
+                    <input type="text" id="vnoj-tags" class="input" placeholder="vd: dp, segment-tree">
+                  </div>
+
+                  <div class="form-field">
+                    <label for="vnoj-note" class="field-label">Ghi chú ngắn</label>
+                    <textarea id="vnoj-note" class="input textarea-sm" rows="2" placeholder="Hướng giải hoặc lỗi cần tránh..."></textarea>
+                  </div>
+
+                  <button type="submit" id="btn-vnoj-add" class="btn btn--primary">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-plus"></use></svg>
+                    <span>Thêm submission</span>
+                  </button>
+                </form>
+              </section>
+
+              <section class="panel" aria-labelledby="vnoj-submissions-heading">
+                <div class="panel-header">
+                  <h2 id="vnoj-submissions-heading" class="panel-title">Danh sách bài VNOJ</h2>
+                  <div class="panel-header-actions">
+                    <label for="vnoj-filter-verdict" class="sr-only">Lọc theo trạng thái VNOJ</label>
+                    <select id="vnoj-filter-verdict" class="select select--sm">
+                      <option value="">Tất cả trạng thái</option>
+                      <option value="AC">AC</option>
+                      <option value="WA">WA</option>
+                      <option value="TLE">TLE</option>
+                      <option value="MLE">MLE</option>
+                      <option value="CE">CE</option>
+                      <option value="RE">RE</option>
+                    </select>
+                    <button type="button" id="btn-vnoj-filter" class="btn btn--secondary btn--sm">
+                      <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-filter"></use></svg>
+                      <span>Lọc</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="vnoj-submissions" class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Bài tập</th>
+                        <th scope="col">Verdict</th>
+                        <th scope="col">Tag</th>
+                        <th scope="col">Nguồn</th>
+                        <th scope="col" class="col-num">Ngày</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="5" class="table-empty-cell">
+                          Chưa ghi nhận bài VNOJ. Hãy thêm bằng biểu mẫu nhập thủ công bên cạnh.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (Mobile < 768px) -->
+    <nav class="mobile-nav" aria-label="Điều hướng di động">
+      <button type="button" class="mobile-nav-item mobile-nav-item--active" data-target="view-overview" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#ic-layout-dashboard"></use></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-target="view-sandbox">
+        <svg class="icon" aria-hidden="true"><use href="#ic-terminal"></use></svg>
+        <span>Sandbox</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-target="view-tracker">
+        <svg class="icon" aria-hidden="true"><use href="#ic-activity"></use></svg>
+        <span>Tracker</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================================================
+       MODAL 1: #settings-modal
+       ================================================== -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">Workspace Preferences &amp; Settings</h2>
+        <button type="button" id="btn-close-settings" class="btn btn--ghost btn--icon" aria-label="Đóng cửa sổ cài đặt">
+          <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="settings-layout">
+        <nav class="settings-tabs" role="tablist" aria-label="Nhóm cài đặt">
+          <button type="button" class="settings-tab settings-tab--active" role="tab" aria-selected="true" data-settings-tab="appearance">Appearance</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="editor">Editor</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="ai-behavior">AI Behavior</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="models">Model Selection</button>
+          <button type="button" class="settings-tab" role="tab" aria-selected="false" data-settings-tab="general">General</button>
+        </nav>
+
+        <div class="settings-content">
+          <!-- TAB 1: APPEARANCE -->
+          <div class="settings-pane" data-settings-pane="appearance">
+            <div class="form-field">
+              <span class="field-label">Theme Accent Switcher</span>
+              <span class="field-hint">Đổi màu nhấn toàn ứng dụng. Màu trạng thái AC/WA/TLE/Error được giữ nguyên.</span>
+              <div class="accent-grid" role="group" aria-label="Chọn màu nhấn">
+                <button type="button" class="accent-swatch-btn" data-accent-choice="sky-cyan">
+                  <span class="accent-dot" style="background:#38BDF8"></span>
+                  <span>Sky Cyan</span>
+                  <span class="mono field-hint">#38BDF8</span>
+                </button>
+                <button type="button" class="accent-swatch-btn" data-accent-choice="terminal-emerald">
+                  <span class="accent-dot" style="background:#10B981"></span>
+                  <span>Terminal Emerald</span>
+                  <span class="mono field-hint">#10B981</span>
+                </button>
+                <button type="button" class="accent-swatch-btn" data-accent-choice="amber-gold">
+                  <span class="accent-dot" style="background:#F59E0B"></span>
+                  <span>Amber Gold</span>
+                  <span class="mono field-hint">#F59E0B</span>
+                </button>
+                <button type="button" class="accent-swatch-btn" data-accent-choice="monochrome">
+                  <span class="accent-dot" style="background:#E2E8F0"></span>
+                  <span>Pure Monochrome</span>
+                  <span class="mono field-hint">#E2E8F0</span>
+                </button>
+              </div>
+            </div>
+            <div class="accent-preview-box">
+              <span class="btn btn--primary btn--sm">Primary Button</span>
+              <span class="badge-verdict badge-verdict--ac">AC</span>
+              <span class="badge-verdict badge-verdict--wa">WA</span>
+              <span class="badge-verdict badge-verdict--tle">TLE</span>
+              <span class="field-hint">Xem trước tương phản Accent &amp; Verdict</span>
+            </div>
+            <div class="settings-section-footer">
+              <button type="button" class="btn btn--ghost btn--xs" data-reset-section="appearance">Reset Appearance</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: EDITOR -->
+          <div class="settings-pane" data-settings-pane="editor" hidden>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="setting-editor-font-family" class="field-label">Font Family</label>
+                <select id="setting-editor-font-family" class="select">
+                  <option value="JetBrains Mono">JetBrains Mono</option>
+                  <option value="Fira Code">Fira Code</option>
+                  <option value="Cascadia Code">Cascadia Code</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="setting-editor-font-size" class="field-label">Font Size</label>
+                  <select id="setting-editor-font-size" class="select">
+                    <option value="13">13px</option>
+                    <option value="14">14px</option>
+                    <option value="15">15px</option>
+                    <option value="16">16px</option>
+                    <option value="17">17px</option>
+                    <option value="18">18px</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="setting-editor-tab-width" class="field-label">Tab Width</label>
+                  <select id="setting-editor-tab-width" class="select">
+                    <option value="2">2 spaces</option>
+                    <option value="4">4 spaces</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="toggle-grid">
+              <label class="toggle-row"><input type="checkbox" id="setting-editor-wrap"> <span>Word Wrap</span></label>
+              <label class="toggle-row"><input type="checkbox" id="setting-editor-linenums" checked> <span>Line Numbers</span></label>
+              <label class="toggle-row"><input type="checkbox" id="setting-editor-activeline" checked> <span>Active Line Highlight</span></label>
+              <label class="toggle-row"><input type="checkbox" id="setting-editor-autosave" checked> <span>Auto-save Draft</span></label>
+              <label class="toggle-row"><input type="checkbox" id="setting-editor-brackets" checked> <span>Bracket Matching</span></label>
+            </div>
+            <div class="settings-section-footer">
+              <button type="button" class="btn btn--ghost btn--xs" data-reset-section="editor">Reset Editor</button>
+            </div>
+          </div>
+
+          <!-- TAB 3: AI BEHAVIOR -->
+          <div class="settings-pane" data-settings-pane="ai-behavior" hidden>
+            <div class="form-field">
+              <label for="setting-gemini-key" class="field-label">Gemini API Key</label>
+              <input type="password" id="setting-gemini-key" class="input input--mono" placeholder="AIza..." autocomplete="off">
+              <span class="field-hint">Lưu cục bộ trong localStorage (không mã hóa). Không gửi qua Worker hoặc commit lên GitHub.</span>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="setting-ai-style" class="field-label">Explanation Style</label>
+                <select id="setting-ai-style" class="select">
+                  <option value="direct">Direct Analysis — Phân tích trực tiếp &amp; đề xuất sửa</option>
+                  <option value="socratic">Socratic Mode — Gợi ý từng bước, tự suy luận</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="setting-ai-lang" class="field-label">Response Language</label>
+                <select id="setting-ai-lang" class="select">
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-section-footer">
+              <button type="button" class="btn btn--ghost btn--xs" data-reset-section="ai-behavior">Reset AI Behavior</button>
+            </div>
+          </div>
+
+          <!-- TAB 4: MODEL SELECTION -->
+          <div class="settings-pane" data-settings-pane="models" hidden>
+            <datalist id="gemini-models-datalist">
+              <option value="gemini-3.8-flash"></option>
+              <option value="gemini-3.6-flash"></option>
+              <option value="gemini-3.5-flash-lite"></option>
+              <option value="gemini-3.1-flash-lite"></option>
+              <option value="gemini-3.1-pro-preview"></option>
+            </datalist>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="setting-gemini-model" class="field-label">Primary Model</label>
+                <div class="panel-header-actions">
+                  <button type="button" id="btn-discover-models" class="btn btn--ghost btn--sm">Refresh Models</button>
+                  <button type="button" id="btn-test-model" class="btn btn--secondary btn--sm">Test Model</button>
+                </div>
+              </div>
+              <input type="text" id="setting-gemini-model" class="input input--mono" list="gemini-models-datalist" placeholder="gemini-3.8-flash">
+              <span id="model-test-status" class="field-hint">Chưa kiểm tra model.</span>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">Preferred Gemini 3.x Models (chưa xác minh cho tới khi Refresh/Test)</span>
+              <div id="preferred-models-list" class="discovered-models-box"></div>
+            </div>
+
+            <div class="form-field">
+              <label for="custom-model-input" class="field-label">Custom Model ID</label>
+              <div class="panel-header-actions" style="width:100%;">
+                <input type="text" id="custom-model-input" class="input input--mono" style="flex:1;" placeholder="Enter Gemini model ID...">
+                <button type="button" id="btn-add-custom-model" class="btn btn--secondary btn--sm">Add Model</button>
+              </div>
+              <div id="custom-models-list" class="discovered-models-box" hidden></div>
+            </div>
+
+            <div id="discovered-models-list" class="discovered-models-box" hidden></div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="setting-gemini-fb1" class="field-label">Fallback 1</label>
+                <input type="text" id="setting-gemini-fb1" class="input input--mono" list="gemini-models-datalist" placeholder="gemini-3.6-flash">
+              </div>
+              <div class="form-field">
+                <label for="setting-gemini-fb2" class="field-label">Fallback 2</label>
+                <input type="text" id="setting-gemini-fb2" class="input input--mono" list="gemini-models-datalist" placeholder="gemini-3.5-flash-lite">
+              </div>
+              <div class="form-field">
+                <label for="setting-gemini-fb3" class="field-label">Fallback 3</label>
+                <input type="text" id="setting-gemini-fb3" class="input input--mono" list="gemini-models-datalist" placeholder="gemini-3.1-flash-lite">
+              </div>
+              <div class="form-field">
+                <label for="setting-gemini-fb4" class="field-label">Fallback 4</label>
+                <input type="text" id="setting-gemini-fb4" class="input input--mono" list="gemini-models-datalist" placeholder="gemini-3.1-pro-preview">
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-field">
+                <label for="setting-model-explain" class="field-label">Model Giải thích</label>
+                <input type="text" id="setting-model-explain" class="input input--mono" list="gemini-models-datalist" placeholder="(Primary)">
+              </div>
+              <div class="form-field">
+                <label for="setting-model-grade" class="field-label">Model Chấm bài</label>
+                <input type="text" id="setting-model-grade" class="input input--mono" list="gemini-models-datalist" placeholder="(Primary)">
+              </div>
+              <div class="form-field">
+                <label for="setting-model-vision" class="field-label">Model Vision</label>
+                <input type="text" id="setting-model-vision" class="input input--mono" list="gemini-models-datalist" placeholder="(Primary)">
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: GENERAL -->
+          <div class="settings-pane" data-settings-pane="general" hidden>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="setting-cf-handle" class="field-label">Codeforces handle</label>
+                <input type="text" id="setting-cf-handle" class="input input--mono" placeholder="vd: tourist">
+              </div>
+              <div class="form-field">
+                <label for="setting-vnoj-username" class="field-label">VNOJ username</label>
+                <input type="text" id="setting-vnoj-username" class="input input--mono" placeholder="vd: username_vnoj">
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="setting-local-runner" class="field-label">Local Runner endpoint</label>
+              <input type="url" id="setting-local-runner" class="input input--mono" placeholder="http://127.0.0.1:3000">
+            </div>
+            <div class="form-field">
+              <label for="setting-wandbox-endpoint" class="field-label">Wandbox endpoint</label>
+              <input type="url" id="setting-wandbox-endpoint" class="input input--mono" placeholder="https://wandbox.org/api/compile.json">
+            </div>
+            <div class="form-field">
+              <div class="label-row">
+                <label for="setting-cors-proxy" class="field-label">VNOJ Worker URL (Cloudflare Workers)</label>
+                <button type="button" id="btn-test-proxy" class="btn btn--secondary btn--sm">Test Connection</button>
+              </div>
+              <input type="url" id="setting-cors-proxy" class="input input--mono" placeholder="https://ten-worker.ten-tai-khoan.workers.dev">
+              <span id="proxy-test-status" class="field-hint">Not Configured — Xem <code>worker-vnoj/README.md</code>.</span>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="setting-max-file-mb" class="field-label">Giới hạn file đề bài (MB)</label>
+                <input type="number" id="setting-max-file-mb" class="input input--mono" min="1" max="50" value="15">
+              </div>
+              <div class="form-field" style="justify-content:flex-end;">
+                <button type="button" id="btn-reset-all-prefs" class="btn btn--destructive btn--sm">Reset All Preferences</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-settings" class="btn btn--secondary">Cancel</button>
+        <button type="button" id="btn-save-settings" class="btn btn--primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL 2: #data-modal (Export / Import JSON)
+       ================================================== -->
+  <div id="data-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="data-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="data-modal-title" class="modal-title">Sao lưu &amp; khôi phục dữ liệu (JSON)</h2>
+        <button type="button" id="btn-close-data-modal" class="btn btn--ghost btn--icon" aria-label="Đóng cửa sổ dữ liệu">
+          <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body form-stack">
+        <div class="data-section">
+          <h3 class="data-section-title">Xuất dữ liệu (Export JSON)</h3>
+          <p class="field-hint">Tạo bản sao lưu toàn bộ cấu hình, lịch sử đồng bộ và bài VNOJ nhập tay.</p>
+          <button type="button" id="btn-modal-export-json" class="btn btn--secondary btn--sm">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-download"></use></svg>
+            <span>Tải tệp JSON backup</span>
+          </button>
+        </div>
+
+        <div class="data-section">
+          <h3 class="data-section-title">Nhập dữ liệu (Import JSON)</h3>
+          <div class="form-field">
+            <input type="file" id="input-import-file" class="sr-only" hidden accept=".json,application/json">
+            <button type="button" id="btn-trigger-import-file" class="btn btn--secondary btn--sm">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-upload"></use></svg>
+              <span>Chọn tệp .json để Import</span>
+            </button>
+          </div>
+
+          <div class="form-field">
+            <label for="import-preview" class="field-label">Xem trước dữ liệu</label>
+            <pre id="import-preview" class="io-output io-output--preview" tabindex="0">Chưa chọn tệp JSON nào.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-import" class="btn btn--secondary">Hủy</button>
+        <button type="button" id="vip-btn-create-snapshot" class="btn btn--secondary btn--sm">Tạo Snapshot</button>
+        <button type="button" id="btn-confirm-import" class="btn btn--primary" disabled>Xác nhận import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       MODAL 3: #modal-confirm (Global Confirmation)
+       ================================================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Xác nhận thao tác</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="confirm-message">Thao tác này không thể hoàn tác. Bạn có chắc chắn muốn tiếp tục?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-confirm-cancel" class="btn btn--secondary">Hủy</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn--destructive">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for .cpp upload -->
+  <input type="file" id="input-cpp-file" class="sr-only" accept=".cpp,.cc,.cxx,.h,.hpp,.txt" aria-label="Chọn tệp mã nguồn C++">
+
+  <!-- Problem Detail Drawer (CP Tracker) -->
+  <aside id="problem-detail-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-problem-title" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 id="drawer-problem-title" class="modal-title">Chi tiết bài tập</h2>
+        <button type="button" id="btn-close-drawer" class="btn btn--ghost btn--icon" aria-label="Đóng chi tiết bài tập">
+          <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
+        </button>
+      </div>
+      <div id="drawer-problem-body" class="drawer-body form-stack"></div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="modal-palette" class="cmd-palette-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette" hidden>
+    <div class="cmd-palette-dialog">
+      <div class="cmd-palette-input-wrap">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-search"></use></svg>
+        <input type="text" id="cmd-palette-input" class="cmd-palette-input" placeholder="Gõ lệnh hoặc tìm bài... (chuyển tab, random, stress test, timer)" autocomplete="off">
+        <kbd class="kbd-hint">ESC</kbd>
+      </div>
+      <div id="cmd-palette-list" class="cmd-palette-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Stress Test / Brute-force Runner Modal -->
+  <div id="modal-stress-test" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stress-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <h2 id="stress-modal-title" class="modal-title">Stress Test / Brute-force Runner</h2>
+        <button type="button" id="btn-close-stress-modal" class="btn btn--ghost btn--icon" aria-label="Đóng Stress Test">
+          <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="stress-controls-row">
+          <label class="field-inline">
+            <span class="field-label">Số test ngẫu nhiên</span>
+            <input type="number" id="stress-num-tests" class="input input--mono" value="20" min="1" max="100" style="width:88px;">
+          </label>
+          <span class="field-hint">So sánh output giữa Code chính (Editor) và Code trâu (Brute-force), dừng ở test sai đầu tiên. Dùng Local Runner hoặc Wandbox.</span>
+        </div>
+        <div class="stress-grid">
+          <div class="form-field">
+            <label for="stress-gen-input" class="field-label">Mẫu sinh test (hoặc JS expression trả về chuỗi stdin)</label>
+            <div class="field-inline" style="margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+              <label for="vip-stress-schema" class="field-hint">Schema sinh test nhanh:</label>
+              <select id="vip-stress-schema" class="select select--xs">
+                <option value="custom">Tùy chỉnh (JS)</option>
+                <option value="array">Mảng số nguyên (n ≤ 20)</option>
+                <option value="nonneg">Mảng không âm (n ≤ 20)</option>
+                <option value="tree">Cây (n đỉnh, 1..n)</option>
+                <option value="graph">Đồ thị vô hướng</option>
+              </select>
+              <button type="button" id="vip-btn-save-counterex" class="btn btn--secondary btn--xs" disabled>Lưu counterexample vào Input</button>
+            </div>
+            <textarea id="stress-gen-input" class="io-textarea" rows="5" placeholder="// Ví dụ JS:&#10;const n = 1 + Math.floor(Math.random()*20);&#10;const a = Array.from({length:n}, () => Math.floor(Math.random()*100));&#10;return n + '\n' + a.join(' ');"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="stress-brute-code" class="field-label">Code trâu (Brute-force C++17)</label>
+            <textarea id="stress-brute-code" class="io-textarea" rows="5" placeholder="#include <bits/stdc++.h>&#10;using namespace std;&#10;int main(){ /* code trâu chậm nhưng đúng tuyệt đối */ }"></textarea>
+          </div>
+        </div>
+        <pre id="stress-result" class="io-output" style="min-height:92px;">Chưa chạy Stress Test.</pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-stop-stress-test" class="btn btn--destructive btn--sm" disabled>Dừng</button>
+        <button type="button" id="btn-run-stress-test" class="btn btn--primary btn--sm">Chạy Stress Test</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,331 @@
+/* ==========================================================================
+   bento-visual.css — Visual Identity Matching Reference Bento Images
+   Performance-First: Pure static CSS gradients, ZERO scroll-blur, 60fps smooth
+   ========================================================================== */
+
+/* 1. Deep Midnight Sapphire Ambient Canvas (Zero GPU scroll cost) */
+html,
+body {
+  background-color: #060B16 !important;
+  background-image: none !important;
+  color: #F1F5F9 !important;
+}
+/* GPU-composited static ambient background (eliminates scroll repaint jank from background-attachment: fixed) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(37, 99, 235, 0.24), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% 4%, rgba(99, 102, 241, 0.20), transparent 62%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(6, 182, 212, 0.10), transparent 65%);
+  transform: translateZ(0);
+}
+
+/* 2. Sidebar (image_1ab467 style) */
+.app-sidebar,
+.sidebar {
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0.96) 0%, rgba(7, 13, 26, 0.98) 100%) !important;
+  border-right: 1px solid rgba(96, 165, 250, 0.18) !important;
+}
+
+.nav-item,
+.sidebar-nav-btn {
+  border-radius: 10px !important;
+  margin: 2px 8px !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
+}
+
+.nav-item.is-active,
+.nav-item[aria-current="page"],
+.sidebar-nav-btn.is-active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.34) 0%, rgba(99, 102, 241, 0.20) 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 #22D3EE, inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+}
+
+/* 3. Top Header (image_1acfab CODEXA style) */
+.app-header {
+  background: linear-gradient(90deg, rgba(10, 18, 36, 0.96) 0%, rgba(15, 26, 48, 0.96) 50%, rgba(10, 18, 36, 0.96) 100%) !important;
+  border-bottom: 1px solid rgba(96, 165, 250, 0.18) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* 4. Bento Glass Cards (fb4d3fd4 & image_1ab467 style — NO blur spam!) */
+.panel,
+.stat-box,
+.upsolve-card,
+.vip-day-card,
+.vip-mastery-card {
+  background: linear-gradient(180deg, rgba(20, 32, 56, 0.88) 0%, rgba(11, 18, 34, 0.94) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 26px rgba(0, 0, 0, 0.30) !important;
+}
+
+.panel-header {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+  background: rgba(255, 255, 255, 0.015) !important;
+}
+
+.panel-title {
+  color: #F8FAFC !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* 5. KPI Cards with Signature Glowing Colored Icon Chips (fb4d3fd4 Performance Overview) */
+.metric-card {
+  background: linear-gradient(180deg, rgba(24, 39, 68, 0.92) 0%, rgba(13, 22, 40, 0.96) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 8px 22px rgba(0, 0, 0, 0.28) !important;
+  transition: border-color 140ms ease, transform 140ms ease !important;
+}
+
+.metric-card:hover {
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  transform: translateY(-1px);
+}
+
+.metric-card .metric-value {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Give each Overview KPI card its signature colored top-accent glow matching fb4d3fd4 */
+.kpi-grid > .metric-card:nth-child(1),
+.tracker-stats-grid > .metric-card:nth-child(1) {
+  border-top: 2px solid #3B82F6 !important;
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.20) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+.kpi-grid > .metric-card:nth-child(2),
+.tracker-stats-grid > .metric-card:nth-child(2) {
+  border-top: 2px solid #10B981 !important;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.20) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+.kpi-grid > .metric-card:nth-child(3),
+.tracker-stats-grid > .metric-card:nth-child(3) {
+  border-top: 2px solid #F43F5E !important;
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.18) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+.kpi-grid > .metric-card:nth-child(4),
+.tracker-stats-grid > .metric-card:nth-child(4) {
+  border-top: 2px solid #22D3EE !important;
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.18) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+.kpi-grid > .metric-card:nth-child(5),
+.tracker-stats-grid > .metric-card:nth-child(5) {
+  border-top: 2px solid #6366F1 !important;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.20) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+.kpi-grid > .metric-card:nth-child(6) {
+  border-top: 2px solid #F59E0B !important;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.18) 0%, rgba(13, 22, 40, 0.96) 55%) !important;
+}
+
+.metric-card .icon,
+.metric-card svg {
+  padding: 5px;
+  border-radius: 8px;
+  width: 28px !important;
+  height: 28px !important;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38BDF8;
+}
+
+/* 6. Progress Bars & Weak Tags (fb4d3fd4 Progress Overview) */
+.weak-tag-item,
+.tag-bar-row {
+  background: rgba(15, 26, 48, 0.80) !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-radius: 10px !important;
+}
+
+.vip-prog {
+  background: rgba(15, 26, 48, 0.95) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+}
+.vip-prog-fill {
+  background: linear-gradient(90deg, #2563EB 0%, #22D3EE 100%) !important;
+}
+
+/* 7. Primary Action Buttons (Electric Blue -> Cyan) */
+.btn--primary,
+#btn-run.btn--primary,
+#btn-cf-sync.btn--primary,
+#btn-vnoj-sync.btn--primary,
+.v3-grade-cta {
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 55%, #22D3EE 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(125, 211, 252, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* 8. Editor Area (image_1acfab deep blue glow — crisp & readable) */
+#editor-frame {
+  background:
+    radial-gradient(ellipse 65% 55% at 70% 80%, rgba(79, 70, 229, 0.12), transparent 70%),
+    #070D1B !important;
+  border-top: 1px solid rgba(96, 165, 250, 0.14) !important;
+}
+
+/* 9. Clean Table Rows (image_1ae51e readability) */
+.data-table thead th {
+  background: rgba(15, 26, 48, 0.92) !important;
+  color: #94A3B8 !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+.data-table tbody tr {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.10) !important;
+}
+.data-table tbody tr:hover {
+  background: rgba(37, 99, 235, 0.10) !important;
+}
+
+/* 10. Force disable heavy backdrop blur on all scrolling panels (ZERO LAG) */
+.panel,
+.metric-card,
+.stat-box,
+.app-header,
+.app-sidebar,
+.data-table,
+.sandbox-editor-pane,
+.sandbox-side-pane {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+
+/* === INP <= 200ms & SCROLL JANK OPTIMIZATION === */
+/* Offscreen skip: browser does not layout/paint below-the-fold heavy panels until scrolled near */
+#cf-upsolve-queue,
+#vip-taxonomy-list,
+#vip-sr-queue,
+#vip-tag-mastery,
+#vip-study-plan,
+#vip-session-log {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+#cf-submissions,
+#vnoj-submissions {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+  contain: layout style;
+}
+
+/* Never animate `all` on dense table rows or buttons */
+.data-table tbody tr,
+.data-table button,
+.btn,
+.metric-card {
+  transition-property: background-color, border-color, color, opacity, transform !important;
+  transition-duration: 110ms !important;
+  transition-timing-function: ease-out !important;
+}
+
+/* Lightweight shadow on dense scrollable rows/cards to minimize paint cost */
+.upsolve-card,
+.vip-day-card,
+.vip-mastery-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+
+/* === SANDBOX CHROME POLISH (matching Screen Shot 16.41.45) === */
+.pane-label-bar,
+.pane-label-bar.editor-toolbar-bar {
+  background: linear-gradient(180deg, rgba(20, 32, 56, 0.96) 0%, rgba(13, 22, 40, 0.98) 100%) !important;
+  border-bottom: 1px solid rgba(96, 165, 250, 0.16) !important;
+}
+.vip-resource-bar {
+  background: rgba(10, 18, 34, 0.92) !important;
+  border-bottom: 1px solid rgba(96, 165, 250, 0.12) !important;
+}
+.editor-gutter {
+  background: rgba(6, 11, 22, 0.85) !important;
+  border-right: 1px solid rgba(96, 165, 250, 0.14) !important;
+  color: #64748B !important;
+}
+.editor-toolbar-right select,
+.editor-toolbar-right .select--xs {
+  background: rgba(15, 26, 48, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  border-radius: 6px !important;
+  color: #E2E8F0 !important;
+}
+.editor-toolbar-right select:focus {
+  outline: none !important;
+  border-color: rgba(34, 211, 238, 0.65) !important;
+  box-shadow: 0 0 0 1.5px rgba(34, 211, 238, 0.30) !important;
+}
+.io-box {
+  background: rgba(9, 15, 28, 0.94) !important;
+  border-top: 1px solid rgba(96, 165, 250, 0.14) !important;
+}
+/* Sleek thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+
+/* === VS CODE DARK+ / ONECOMPILER SYNTAX PALETTE === */
+#editor-frame[data-editor-theme="midnight-blue"] .tok-preproc,
+#editor-frame .tok-preproc { color: #C586C0 !important; font-weight: 600; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-keyword,
+#editor-frame .tok-keyword { color: #C586C0 !important; font-weight: 600; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-type,
+#editor-frame .tok-type { color: #4EC9B0 !important; font-weight: 500; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-macro,
+#editor-frame .tok-macro { color: #4FC1FF !important; font-weight: 600; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-builtin,
+#editor-frame .tok-builtin { color: #9CDCFE !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-func,
+#editor-frame .tok-func { color: #DCDCAA !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-string,
+#editor-frame .tok-string { color: #CE9178 !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-number,
+#editor-frame .tok-number { color: #B5CEA8 !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-comment,
+#editor-frame .tok-comment { color: #6A9955 !important; font-style: italic; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-bracket,
+#editor-frame .tok-bracket { color: #FFD700 !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-op,
+#editor-frame .tok-op { color: #D4D4D4 !important; }
+#editor-frame[data-editor-theme="midnight-blue"] .tok-ident,
+#editor-frame .tok-ident { color: #E2E8F0 !important; }
+
+/* Subtle VS Code active line highlight bar */
+#editor-active-line {
+  background: rgba(56, 189, 248, 0.08) !important;
+  box-shadow: inset 2px 0 0 #22D3EE !important;
+}
+#code-editor {
+  caret-color: #22D3EE !important;
+}
