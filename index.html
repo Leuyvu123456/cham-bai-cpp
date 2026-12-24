@@ -1149,14 +1149,16 @@
                 </table>
               </div>
             </section>
-          </div>
 
-          
           <!-- Smart Upsolve Queue -->
             <section class="panel" aria-labelledby="cf-upsolve-heading">
               <div class="panel-header">
                 <h2 id="cf-upsolve-heading" class="panel-title">Smart Upsolve Queue</h2>
-                <span class="panel-meta">WA / CE / SKIPPED chưa AC — mở thẳng vào Sandbox</span>
+                <div class="panel-header-actions">
+                  <span id="vip-cf-streak-badge" class="attempt-badge">Streak: --</span>
+                  <button type="button" id="btn-random-upsolve" class="btn btn--secondary btn--xs" title="Chọn ngẫu nhiên 1 bài WA/TLE/RE/CE chưa AC mở thẳng vào Sandbox">Random Upsolve</button>
+                  <button type="button" id="btn-tracker-backup-json" class="btn btn--ghost btn--xs" title="Export / Import JSON backup">Backup JSON</button>
+                </div>
               </div>
               <div id="cf-upsolve-queue" class="panel-body upsolve-grid">
                 <p class="field-hint">Đồng bộ Codeforces để tự động lọc các bài WA/CE/SKIPPED cần upsolve.</p>
@@ -1192,8 +1194,8 @@
               </div>
               <div id="vip-tag-mastery" class="panel-body vip-mastery-grid"></div>
             </section>
+          </div>
 
-            
           <!-- TAB 2: VNOJ -->
           <div id="panel-tracker-vnoj" class="tracker-panel" role="tabpanel" aria-labelledby="tab-tracker-vnoj" hidden>
             <!-- Sync Bar -->

@@ -164,7 +164,7 @@ export default {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "HSG-TIN-CP-Tracker-Worker/1.0",
+          "User-Agent": "Mozilla/5.0 (compatible; HSG-TIN-CP-Tracker/1.0; +https://leuyvu123456.github.io/cham-bai-cpp/)",
           "Accept": "text/html,application/xhtml+xml;q=0.9"
         }
       });

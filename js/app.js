@@ -1573,7 +1573,8 @@ async function handleVnojSync() {
 
   try {
     const cfg = getConfig();
-    const res = await syncVNOJ(username, { corsProxyUrl: cfg.corsProxyUrl });
+    const defaultWorker = "https://sweet-mountain-242d.trannb-tanvinh.workers.dev";
+    const res = await syncVNOJ(username, { vnojWorkerUrl: cfg.vnojWorkerUrl || cfg.corsProxyUrl || defaultWorker, corsProxyUrl: cfg.corsProxyUrl || defaultWorker, forceRefresh: true });
     if (!res.success) {
       updateVnojProxyBanner(res.error);
       showToast(res.error, "warning");

@@ -1,3 +1,4 @@
+const DEFAULT_VNOJ_WORKER_URL = "https://sweet-mountain-242d.trannb-tanvinh.workers.dev";
 /**
  * tracker-vnoj.js — Phase 05.1: VNOJ Cloudflare Worker CORS Proxy Diagnostics & Sync
  * Tương thích worker-vnoj/worker.js (dùng ?path=/submissions/user/<username>/ và /health).
@@ -5,7 +6,7 @@
  */
 
 async function testVnojProxyConnection(workerUrl, username) {
-  const base = (workerUrl || "").trim().replace(/\/+$/, "");
+  const base = normalizeWorkerUrl((workerUrl || "").trim() || DEFAULT_VNOJ_WORKER_URL);
   if (!base) {
     return {
       ok: false,
@@ -86,6 +87,15 @@ async function testVnojProxyConnection(workerUrl, username) {
   }
 }
 
+function normalizeWorkerUrl(rawUrl) {
+  let u = String(rawUrl || "").trim().replace(/\/+$/, "");
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = `https://${u}`;
+  // Strip accidental /health suffix if user pasted the health check URL
+  u = u.replace(/\/health$/i, "");
+  return u;
+}
+
 async function syncVNOJ(username, options) {
   const cleanUser = (username || "").trim();
   if (!cleanUser) {
@@ -98,13 +108,21 @@ async function syncVNOJ(username, options) {
   }
 
   const opts = options || {};
-  const workerBase = (opts.vnojWorkerUrl || opts.corsProxyUrl || "").trim().replace(/\/+$/, "");
+  // Read Worker URL from options or fallback directly to localStorage config
+  let rawWorker = opts.vnojWorkerUrl || opts.corsProxyUrl || "";
+  if (!rawWorker) {
+    try {
+      const savedCfg = JSON.parse(localStorage.getItem("hsg_cpp_grader_config") || localStorage.getItem("hsg_config") || "{}");
+      rawWorker = savedCfg.vnojWorkerUrl || savedCfg.corsProxyUrl || "";
+    } catch (_) {}
+  }
+  const workerBase = normalizeWorkerUrl(rawWorker || DEFAULT_VNOJ_WORKER_URL);
   if (!workerBase) {
     return {
       success: false,
       errorCode: "NOT_CONFIGURED",
       submissions: [],
-      error: "Not Configured: Chưa cấu hình VNOJ Worker URL trong Settings (xem worker-vnoj/README.md). Biểu mẫu nhập thủ công bên dưới vẫn hoạt động bình thường."
+      error: "Not Configured: Chưa cấu hình VNOJ Worker URL trong Settings. Biểu mẫu nhập thủ công bên dưới vẫn hoạt động bình thường."
     };
   }
 
@@ -115,31 +133,39 @@ async function syncVNOJ(username, options) {
       const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.savedAt && Date.now() - parsed.savedAt <= VNOJ_CACHE_TTL_MS && parsed.payload) {
+        if (parsed && parsed.savedAt && Date.now() - parsed.savedAt <= VNOJ_CACHE_TTL_MS && parsed.payload && parsed.payload.success) {
+          console.info("[VNOJ Sync] Trả về từ cache TTL:", cacheKey);
           return Object.assign({}, parsed.payload, { fromCache: true });
         }
       }
     } catch (_) {}
   }
+
   if (window._activeVnojAbort) {
     try { window._activeVnojAbort.abort(); } catch (_) {}
   }
   const targetPath = `/submissions/user/${encodeURIComponent(cleanUser)}/`;
+  const requestUrl = `${workerBase}?path=${encodeURIComponent(targetPath)}`;
   const controller = new AbortController();
   window._activeVnojAbort = controller;
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 14000);
+
+  console.log("[VNOJ Sync] Fetching URL:", requestUrl);
 
   try {
-    const res = await fetch(`${workerBase}?path=${encodeURIComponent(targetPath)}`, {
+    const res = await fetch(requestUrl, {
       method: "GET",
       signal: controller.signal
     });
+    const html = await res.text();
+    console.log(`[VNOJ Sync] HTTP ${res.status} (${html.length} chars) — Preview 500 chars:`, html.slice(0, 500));
+
     if (res.status === 401 || res.status === 403) {
       return {
         success: false,
         errorCode: "HTTP_AUTH_ERROR",
         submissions: [],
-        error: `Lỗi quyền/Origin (HTTP ${res.status}): Kiểm tra ALLOWED_ORIGINS trong Cloudflare Worker hoặc dùng biểu mẫu nhập tay.`
+        error: `Lỗi Worker/CORS (HTTP ${res.status}) khi gọi ${requestUrl}. Kiểm tra ALLOWED_ORIGINS hoặc xem log Worker.`
       };
     }
     if (!res.ok) {
@@ -147,36 +173,40 @@ async function syncVNOJ(username, options) {
         success: false,
         errorCode: "HTTP_ERROR",
         submissions: [],
-        error: `Lỗi HTTP ${res.status} từ Cloudflare Worker khi tải dữ liệu VNOJ. Hãy dùng biểu mẫu nhập tay.`
+        error: `Lỗi HTTP ${res.status} từ Worker khi gọi ${requestUrl}.`
       };
     }
 
-    const html = await res.text();
     const parsed = parseVNOJSubmissions(html);
     if (!parsed.ok) {
       return {
         success: false,
-        errorCode: "PARSE_ERROR",
+        errorCode: parsed.errorCode || "PARSE_ERROR",
         submissions: [],
         error: parsed.error
       };
     }
 
-    return {
+    const result = {
       success: true,
       errorCode: null,
       submissions: parsed.items,
       lastSyncedAt: new Date().toISOString()
     };
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), payload: result }));
+    } catch (_) {}
+    return result;
   } catch (err) {
     const isTimeout = err && err.name === "AbortError";
+    console.error("[VNOJ Sync] Request error:", requestUrl, err);
     return {
       success: false,
       errorCode: isTimeout ? "TIMEOUT" : "CORS_OR_NETWORK",
       submissions: [],
       error: isTimeout
-        ? "Lỗi Timeout: Hết thời gian chờ phản hồi từ Cloudflare Worker."
-        : "Offline / CORS: Không thể kết nối Cloudflare Worker. Dữ liệu nhập tay không bị ảnh hưởng."
+        ? `Lỗi Timeout (14s) khi gọi ${requestUrl}.`
+        : `Lỗi Worker/CORS/Mạng khi gọi ${requestUrl}. Kiểm tra Console/Network tab.`
     };
   } finally {
     clearTimeout(timer);
@@ -185,54 +215,104 @@ async function syncVNOJ(username, options) {
 
 function parseVNOJSubmissions(rawResponse) {
   if (typeof rawResponse !== "string" || !rawResponse.trim()) {
-    return { ok: false, items: [], error: "Lỗi Parser: Nội dung HTML trả về rỗng." };
+    return { ok: false, errorCode: "EMPTY_HTML", items: [], error: "Lỗi Parser: Nội dung HTML trả về rỗng." };
+  }
+
+  // (b) Detect Cloudflare Challenge / Bot Block / Login Page BEFORE DOM parsing
+  const lower = rawResponse.toLowerCase();
+  const isCloudflare =
+    lower.includes("just a moment") ||
+    lower.includes("cf-browser-verification") ||
+    lower.includes("cf-challenge") ||
+    lower.includes("challenge-platform");
+  const isLoginPage =
+    lower.includes('action="/accounts/login') ||
+    (lower.includes("csrfmiddlewaretoken") && lower.includes("password") && lower.includes("login"));
+
+  if (isCloudflare || isLoginPage) {
+    return {
+      ok: false,
+      errorCode: "BLOCKED_OR_LOGIN",
+      items: [],
+      error: isCloudflare
+        ? "VNOJ đang chặn request tự động (Cloudflare Challenge). Hãy thử lại sau hoặc dùng biểu mẫu nhập tay."
+        : "VNOJ yêu cầu đăng nhập để xem trang submissions này. Vui lòng dùng biểu mẫu nhập tay."
+    };
   }
 
   const doc = new DOMParser().parseFromString(rawResponse, "text/html");
-  const rows = doc.querySelectorAll("table.submissions-table tbody tr, .submission-row");
-  if (!rows || rows.length === 0) {
+  // Flexible DMOJ selectors (table or div/list layouts)
+  let rows = Array.from(doc.querySelectorAll(
+    "#submissions-table tbody tr, table.submissions-table tbody tr, .submissions-table tbody tr, #submissions .submission-row, .submission-row, [class*='submission-row']"
+  ));
+  if (rows.length === 0) {
+    // Fallback: any table row or container holding a link to /problem/ and /submission/
+    rows = Array.from(doc.querySelectorAll("tr, div.submission, li.submission")).filter(
+      (el) => el.querySelector('a[href*="/problem/"]')
+    );
+  }
+
+  if (rows.length === 0) {
+    const diagTags = Array.from(doc.querySelectorAll("table, [id*='sub'], [class*='sub']"))
+      .slice(0, 10)
+      .map((el) => `${el.tagName.toLowerCase()}#${el.id || ""}.${(el.className || "").toString().split(" ").join(".")}`);
+    console.warn("[VNOJ Parser] Không khớp selector. Các thẻ liên quan tìm thấy:", diagTags);
     return {
       ok: false,
+      errorCode: "SELECTOR_MISMATCH",
       items: [],
-      error: "Lỗi Parser: Không tìm thấy bảng submissions hợp lệ (cấu trúc HTML VNOJ đã thay đổi hoặc trang yêu cầu đăng nhập)."
+      error: `HTML tải được nhưng selector không khớp (đã log ${diagTags.length} thẻ liên quan ra Console).`
     };
   }
 
   const items = [];
-  rows.forEach((row) => {
+  const seenIds = new Set();
+  rows.forEach((row, idx) => {
     const problemLink = row.querySelector('a[href*="/problem/"]');
-    const statusEl = row.querySelector(".sub-result, .status, td:nth-child(2)");
-    const dateEl = row.querySelector("time, .time-with-rel, td:nth-child(1)");
-
     if (!problemLink) return;
-    const rawVerdict = (statusEl ? statusEl.textContent : "").trim().toUpperCase();
+
+    const statusEl = row.querySelector(
+      ".sub-result, .status, .result, [class*='sub-result'], span.AC, span.WA, span.TLE, span.MLE, span.CE, span.RTE, td:nth-child(2)"
+    );
+    const dateEl = row.querySelector("time, .time-with-rel, [data-iso], td:nth-child(1)");
+    const rawVerdict = ((statusEl ? statusEl.textContent : "") || row.textContent || "").trim().toUpperCase();
+
     let verdict = "OTHER";
-    if (rawVerdict.includes("AC")) verdict = "AC";
-    else if (rawVerdict.includes("WA")) verdict = "WA";
-    else if (rawVerdict.includes("TLE")) verdict = "TLE";
-    else if (rawVerdict.includes("MLE")) verdict = "MLE";
-    else if (rawVerdict.includes("CE")) verdict = "CE";
-    else if (rawVerdict.includes("RE") || rawVerdict.includes("RTE")) verdict = "RE";
+    if (/\bAC\b|ACCEPTED/.test(rawVerdict)) verdict = "AC";
+    else if (/\bWA\b|WRONG ANSWER/.test(rawVerdict)) verdict = "WA";
+    else if (/\bTLE\b|TIME LIMIT/.test(rawVerdict)) verdict = "TLE";
+    else if (/\bMLE\b|MEMORY LIMIT/.test(rawVerdict)) verdict = "MLE";
+    else if (/\bCE\b|COMPILE ERROR/.test(rawVerdict)) verdict = "CE";
+    else if (/\bRE\b|\bRTE\b|RUNTIME/.test(rawVerdict)) verdict = "RE";
 
     const href = problemLink.getAttribute("href") || "";
-    const fullUrl = href.startsWith("http") ? href : `https://oj.vnoi.info${href}`;
+    const fullUrl = href.startsWith("http") ? href : `https://oj.vnoi.info${href.startsWith("/") ? "" : "/"}${href}`;
     const name = problemLink.textContent.trim();
+    const dateStr = dateEl ? (dateEl.getAttribute("datetime") || dateEl.getAttribute("data-iso") || dateEl.textContent.trim()) : new Date().toISOString().slice(0, 10);
+    const id = `vnoj_sync_${name}_${dateStr}_${idx}`.replace(/\s+/g, "_");
+    if (seenIds.has(id)) return;
+    seenIds.add(id);
 
     items.push({
-      id: `vnoj_sync_${name}_${(dateEl ? dateEl.textContent : "").trim()}`.replace(/\s+/g, "_"),
+      id,
       problemId: href.split("/").filter(Boolean).pop() || name,
       problemName: name,
       url: fullUrl,
       verdict,
       tags: [],
       note: "",
-      date: dateEl ? (dateEl.getAttribute("datetime") || dateEl.textContent.trim()) : new Date().toISOString().slice(0, 10),
+      date: dateStr,
       source: "sync"
     });
   });
 
   if (items.length === 0) {
-    return { ok: false, items: [], error: "Lỗi Parser: Không trích xuất được bản ghi VNOJ nào từ HTML." };
+    return {
+      ok: false,
+      errorCode: "EMPTY_ITEMS",
+      items: [],
+      error: "Tìm thấy khối HTML nhưng không trích xuất được dòng bài nộp VNOJ nào (xem Console log)."
+    };
   }
   return { ok: true, items };
 }

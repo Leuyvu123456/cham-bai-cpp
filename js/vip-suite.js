@@ -541,12 +541,14 @@
 
     function renderMasteryMatrix() {
       if (!masteryEl) return;
+      // 8 balanced HSG topics -> symmetric 2x4 grid (zero orphan card!)
       const topics = [
         { tag: "implementation", pre: "Nền tảng" },
         { tag: "math", pre: "Số học cơ bản" },
         { tag: "greedy", pre: "Cần sorting" },
         { tag: "binary search", pre: "Cần monotonic" },
         { tag: "data structures", pre: "Cần stack/map" },
+        { tag: "strings", pre: "Xử lý xâu / Hashing" },
         { tag: "dp", pre: "Cần prefix sum / đệ quy" },
         { tag: "graphs", pre: "Cần BFS/DFS" }
       ];
@@ -554,18 +556,88 @@
       masteryEl.innerHTML = topics.map((tp) => {
         const match = subs.filter((s) => Array.isArray(s.tags) && s.tags.includes(tp.tag));
         const ac = match.filter((s) => isAc(s.verdict)).length;
-        const pct = match.length ? Math.round((ac / match.length) * 100) : 0;
+        const total = match.length;
+        const pct = total ? Math.round((ac / total) * 100) : 0;
+        const barColor = total === 0
+          ? "#475569"
+          : (pct >= 70 ? "#10B981" : (pct >= 40 ? "#F59E0B" : "#F43F5E"));
+        const mutedClass = total === 0 ? " is-unpracticed" : "";
+        const statusText = total === 0 ? "Chưa luyện" : `${ac}/${total} (${pct}%)`;
         return `
-          <div class="vip-mastery-card">
-            <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <button type="button" class="vip-mastery-card${mutedClass}" data-filter-tag="${esc(tp.tag)}" title="Bấm để lọc danh sách Codeforces theo tag ${esc(tp.tag)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%;font-size:12px;">
               <strong>${esc(tp.tag)}</strong>
-              <span class="mono field-hint">${ac}/${match.length} (${pct}%)</span>
+              <span class="mono field-hint" style="color:${total === 0 ? "#64748B" : barColor};">${statusText}</span>
             </div>
-            <div class="vip-prog"><div class="vip-prog-fill" style="width:${pct}%"></div></div>
+            <div class="vip-prog" style="width:100%;"><div class="vip-prog-fill" style="width:${total ? pct : 0}%;background:${barColor} !important;"></div></div>
             <span class="field-hint" style="font-size:10.5px;">Gợi ý: ${esc(tp.pre)}</span>
-          </div>
+          </button>
         `;
       }).join("");
+
+      // Update Streak badge
+      const streakEl = $("vip-cf-streak-badge");
+      if (streakEl) {
+        const days = new Set(subs.map((s) => String(s.submittedAt || s.date || "").slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+        let streak = 0;
+        const d = new Date();
+        for (let i = 0; i < 365; i += 1) {
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          if (days.has(key)) streak += 1;
+          else if (i > 0) break;
+          d.setDate(d.getDate() - 1);
+        }
+        streakEl.textContent = `Streak: ${streak}d`;
+      }
+    }
+
+    // Event delegation: click any Tag Mastery card -> filter CF table by that tag!
+    if (masteryEl) {
+      masteryEl.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-filter-tag]");
+        if (!card) return;
+        const tag = card.getAttribute("data-filter-tag");
+        const sel = $("cf-filter-tag");
+        if (sel) {
+          if (!Array.from(sel.options).some((o) => o.value === tag)) {
+            const opt = document.createElement("option");
+            opt.value = tag;
+            opt.textContent = tag;
+            sel.appendChild(opt);
+          }
+          sel.value = tag;
+        }
+        const btn = $("btn-cf-filter");
+        if (btn) btn.click();
+        const tbl = $("cf-submissions");
+        if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    // Random Upsolve button -> pick 1 stuck WA/TLE/RE/CE problem & open in Sandbox
+    const randUpsolveBtn = $("btn-random-upsolve");
+    if (randUpsolveBtn) {
+      randUpsolveBtn.addEventListener("click", () => {
+        const subs = getSyncedCfSubmissions();
+        const acSet = new Set(subs.filter((s) => isAc(s.verdict)).map((s) => s.problemKey || `${s.contestId || ""}${s.index || ""}`));
+        const stuck = subs.filter((s) => !isAc(s.verdict) && !acSet.has(s.problemKey || `${s.contestId || ""}${s.index || ""}`));
+        if (!stuck.length) {
+          if (typeof window.showToast === "function") window.showToast("Không còn bài WA/TLE/RE chưa AC để chọn!", "info");
+          return;
+        }
+        const pick = stuck[Math.floor(Math.random() * stuck.length)];
+        const pid = pick.problemKey || `${pick.contestId || ""}${pick.index || ""}`;
+        switchToSandbox(`Random Upsolve hôm nay: ${pid} — ${pick.problemName || pid}`);
+      });
+    }
+
+    // Quick Backup JSON button -> open existing Data Modal
+    const backupBtn = $("btn-tracker-backup-json");
+    if (backupBtn) {
+      backupBtn.addEventListener("click", () => {
+        const m = $("btn-data-modal");
+        if (m) m.click();
+      });
     }
 
     renderTaxonomy();

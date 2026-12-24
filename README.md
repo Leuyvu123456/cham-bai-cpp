@@ -57,14 +57,83 @@ cham-bai-cpp/
 
 ## 🛠️ Cài đặt & Khởi chạy
 
-### Yêu cầu hệ thống
-- **Python 3.x** (để chạy máy chủ `server.py`)
-- Trình duyệt web hiện đại (Chrome, Edge, Firefox...)
-- Trình biên dịch **C++ (g++)** đã cài đặt trong PATH (nếu chấm bài trực tiếp trên máy)
+### Yêu cầu
+- Chỉ cần một trình duyệt web hiện đại (Chrome, Edge, Firefox...).
+- *(Tùy chọn)* Tài khoản **Cloudflare** (miễn phí) nếu muốn tự deploy worker kết nối VNOJ riêng.
+- *(Tùy chọn)* **Python 3.x** nếu muốn chạy qua `server.py` cục bộ.
 
-### Các bước cài đặt
+### Các bước chạy nhanh
 
-1. **Clone repository về máy:**
-   ```bash
-   git clone [https://github.com/Leuyvu123456/cham-bai-cpp.git](https://github.com/Leuyvu123456/cham-bai-cpp.git)
-   cd cham-bai-cpp
+1. **Tải mã nguồn về máy** *(chọn 1 trong 2 cách)*:
+   - **Cách 1 — Tải file ZIP (đơn giản nhất):** Nhấn nút **Code** (màu xanh lá ở đầu trang) → chọn **Download ZIP** → giải nén thư mục ra máy.
+   - **Cách 2 — Dùng Git:**
+     ```bash
+     git clone [https://github.com/Leuyvu123456/cham-bai-cpp.git](https://github.com/Leuyvu123456/cham-bai-cpp.git)
+     cd cham-bai-cpp
+     ```
+
+2. **Khởi chạy ứng dụng:**
+   - Mở trực tiếp file **`index.html`** bằng trình duyệt web là có thể sử dụng ngay!
+   - *(Lưu ý: Nếu cần chạy qua local server để tránh giới hạn trình duyệt, có thể mở Terminal tại thư mục dự án và chạy `python server.py`.)*
+
+---
+
+## 🎮 Hướng dẫn sử dụng chi tiết
+
+### 1. Chấm code C++ & Phân tích AI
+| Bước | Thao tác | Mô tả |
+| :---: | :--- | :--- |
+| **1** | **Nhập / Chọn đề bài** | Dán đề bài HSG hoặc chọn bài tập cần luyện tập. |
+| **2** | **Nhập mã nguồn C++** | Viết hoặc dán code `.cpp` của bạn vào trình soạn thảo. |
+| **3** | **Chấm bài & Xem AI nhận xét** | Nhấn nút chạy/chấm để kiểm tra kết quả, đồng thời nhận phân tích lỗi sai, độ phức tạp thuật toán và gợi ý tối ưu từ AI. |
+
+### 2. Theo dõi tiến độ với CP Tracker
+- **Thêm bài tập / nền tảng:** Nhập thông tin hoặc handle tài khoản luyện thi của bạn trên giao diện **CP Tracker** để đồng bộ và quản lý các bài đã làm.
+- **Theo dõi lịch sử & thống kê:** Xem lại số bài đã giải, các dạng bài còn yếu (Quy hoạch động, Đồ thị, Số học...) và tiến độ ôn luyện HSG hằng ngày.
+- **Lên kế hoạch ôn tập:** Dựa vào thống kê để tập trung cày lại các chuyên đề hay bị sai hoặc chưa đạt AC.
+
+### 3. Kết nối VNOJ qua Cloudflare Worker (`worker-vnoj`)
+Vì trình duyệt bị chặn **CORS** khi gọi trực tiếp dữ liệu từ VNOJ, dự án sử dụng **Cloudflare Worker** làm proxy trung gian:
+
+1. **Tạo Worker trên Cloudflare:**
+   - Đăng nhập [Cloudflare Dashboard](https://dash.cloudflare.com/) → vào **Workers & Pages** → **Create** → **Create Worker**.
+   - Đặt tên cho worker (ví dụ: `vnoj-proxy`) rồi bấm **Deploy**.
+2. **Dán mã nguồn worker:**
+   - Nhấn **Edit code**, xóa code mặc định và dán toàn bộ nội dung file trong thư mục **`worker-vnoj/`** vào.
+   - Nhấn **Deploy** để lưu và lấy đường dẫn worker (dạng `https://ten-worker.tai-khoan.workers.dev`).
+3. **Cấu hình vào Web:**
+   - Mở file cấu hình trong thư mục **`js/`** (hoặc ô nhập Worker URL trên giao diện cài đặt nếu có), dán đường dẫn Cloudflare Worker vừa tạo vào.
+   - Lưu lại và tải lại `index.html` để hệ thống bắt đầu lấy dữ liệu / chấm bài từ VNOJ mượt mà.
+
+---
+
+## 💡 Mẹo nhỏ
+- **Tránh lỗi dính link khi copy:** Code C++ nhớ `#include` đầy đủ thư viện chuẩn (như `<iostream>` hoặc `<bits/stdc++.h>`).
+- **Tối ưu thời gian chạy:** Với bài HSG giới hạn chặt, hãy thêm `ios::sync_with_stdio(false); cin.tie(nullptr);`.
+- **Dán lệnh sạch trên GitHub:** Khi tự sửa file README, hãy dùng `Ctrl + Shift + V` để tránh GitHub tự biến link trong khung code thành dạng Markdown `[url](url)`.
+
+---
+
+## 📊 Tỉ lệ ngôn ngữ
+
+| Ngôn ngữ | Tỉ lệ |
+| :--- | :---: |
+| 🟨 **JavaScript** | `59.0%` |
+| 🟦 **CSS** | `23.2%` |
+| 🟧 **HTML** | `15.2%` |
+| 🐍 **Python** | `2.6%` |
+
+---
+
+## 👤 Tác giả
+
+<div align="center">
+
+[![GitHub](https://img.shields.io/badge/GitHub-Leuyvu123456-181717?style=for-the-badge&logo=github)](https://github.com/Leuyvu123456)
+
+<sub>⭐ Nếu thấy dự án hữu ích, đừng quên cho repo một ngôi sao nhé!</sub>
+
+</div>
+
+<!-- Footer Banner động -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:764ba2,100:667eea&height=120&section=footer" width="100%"/>

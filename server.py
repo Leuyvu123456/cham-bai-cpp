@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 server.py — Local C++17 Runner & Real SSE AI Streaming Server (Python Standard Library only).
 
