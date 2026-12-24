@@ -861,6 +861,17 @@
         bar.hidden = true;
       }
 
+      function isReviewFinished() {
+        const card = aiPanel.querySelector("[data-aura-score-card]");
+        if (card) {
+          const st = (card.getAttribute("data-status") || "").toLowerCase();
+          if (st === "completed" || st === "partial" || st === "error" || st === "cancelled") {
+            return true;
+          }
+        }
+        return !analyzeBtn.disabled && (performance.now() - startedAt) > 500;
+      }
+
       analyzeBtn.addEventListener("click", () => {
         stopTimer();
         startedAt = performance.now();
@@ -869,15 +880,20 @@
         tickId = setInterval(() => {
           const sec = (performance.now() - startedAt) / 1000;
           if (timeEl) timeEl.textContent = `${sec.toFixed(1)}s`;
+          if (sec > 0.35 && isReviewFinished()) {
+            stopTimer();
+            return;
+          }
           if (sec >= 65) stopTimer();
         }, 100);
 
         activeMo = new MutationObserver(() => {
-          if (!analyzeBtn.disabled && (performance.now() - startedAt) > 350) {
+          if ((performance.now() - startedAt) > 250 && isReviewFinished()) {
             stopTimer();
           }
         });
         activeMo.observe(analyzeBtn, { attributes: true, attributeFilter: ["disabled"] });
+        activeMo.observe(aiPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-status"] });
       });
     }
   }

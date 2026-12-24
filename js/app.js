@@ -1106,12 +1106,12 @@ async function handleAnalyzeCode(opts) {
     target.innerHTML = `
       <div class="ai-review-shell">
         <div id="aura-score-mount"></div>
+        ${(_lastStderr || _lastTestSummary || fbNote) ? `
         <div class="ai-review-evidence-bar">
-          ${createEvidenceChipHtml(d.evidenceStatus || "AI_INFERRED")}
           ${_lastStderr ? createEvidenceChipHtml("COMPILER_VERIFIED") : ""}
           ${_lastTestSummary ? createEvidenceChipHtml("TEST_VERIFIED") : ""}
           ${fbNote ? `<span class="field-hint mono">${escapeHtml(fbNote.trim())}</span>` : ""}
-        </div>
+        </div>` : ""}
 
         <div class="ai-complexity-compare" aria-label="So sánh độ phức tạp">
           <div class="ai-cpx-box">

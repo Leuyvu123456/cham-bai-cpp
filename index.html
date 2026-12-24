@@ -34,6 +34,7 @@
   <script src="js/workspace-layout.js" defer></script>
   <script src="js/refactor-enhancements.js" defer></script>
   <script src="js/vip-suite.js" defer></script>
+  <script src="js/gentest.js" defer></script>
   <link rel="stylesheet" href="css/bento-visual.css">
 </head>
 <body>
@@ -592,13 +593,9 @@
                 <span>I/O: stdin</span>
               </button>
 
-              <button type="button" id="btn-open-stress-test" class="btn btn--secondary btn--sm" title="Chạy Stress Test so sánh code chính vs code trâu">
-                <span>Stress Test</span>
-              </button>
-
-              <button type="button" id="btn-edge-test" class="btn btn--secondary btn--sm" title="Chạy bộ Test Case &amp; Edge Cases">
+              <button type="button" id="btn-open-gentest" class="btn btn--secondary btn--sm" title="Mở bộ sinh test biên / test ngẫu nhiên VIP Pro (6 chế độ, Seeded PRNG)">
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-flask"></use></svg>
-                <span>Edge Test</span>
+                <span>Gen Test</span>
               </button>
 
               <button type="button" id="btn-analyze" class="btn btn--secondary btn--sm" title="Phân tích tĩnh mã nguồn C++" hidden style="display:none!important">
@@ -641,7 +638,7 @@
             </summary>
             <div class="problem-panel-body">
               <div class="problem-panel-controls">
-                <input type="text" id="ps-problem-name" class="input ps-name-input" placeholder="Tên bài (vd: Dãy con tăng dài nhất / CF 1899A)">
+                <input type="text" id="ps-problem-name" name="hsg_problem_title" class="input ps-name-input" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Tên bài (vd: TRAM)">
                 <div class="panel-header-actions">
                   <button type="button" id="btn-ps-upload" class="btn btn--secondary btn--sm">
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#ic-upload"></use></svg>
@@ -865,7 +862,7 @@
                         <svg class="icon icon--lg" aria-hidden="true"><use href="#ic-flask"></use></svg>
                       </div>
                       <h3 class="empty-state-title">Chưa có test case</h3>
-                      <p class="empty-state-desc">Nhấn Edge Test để chạy kiểm thử và so sánh Expected Output / Actual Output.</p>
+                      <p class="empty-state-desc">Nhấn Gen Test để sinh test biên / ngẫu nhiên hoặc chạy kiểm thử tại đây.</p>
                     </div>
                   </div>
                 </div>
@@ -1711,28 +1708,206 @@
     </div>
   </div>
 
-  <!-- Stress Test / Brute-force Runner Modal -->
-  <div id="modal-stress-test" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stress-modal-title" hidden>
-    <div class="modal-dialog modal-dialog--lg">
+  <!-- Stress Test / Brute-force Runner Modal (BigInt Min/Max + Edge Priority) -->
+  <div id="modal-stress-test" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="stress-modal-title" hidden style="display:none;pointer-events:none;">
+    <div class="modal-dialog modal-dialog--lg stress-dialog">
       <div class="modal-header">
-        <h2 id="stress-modal-title" class="modal-title">Stress Test / Brute-force Runner</h2>
+        <div class="gentest-title-wrap">
+          <h2 id="stress-modal-title" class="modal-title">Stress Test · Chạy tự động 1 chạm</h2>
+          <span id="stress-source-badge" class="gentest-badge">Dùng chung Gen Test</span>
+        </div>
         <button type="button" id="btn-close-stress-modal" class="btn btn--ghost btn--icon" aria-label="Đóng Stress Test">
           <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
         </button>
       </div>
-      <div class="modal-body form-stack">
-        <div class="stress-controls-row">
-          <label class="field-inline">
-            <span class="field-label">Số test ngẫu nhiên</span>
-            <input type="number" id="stress-num-tests" class="input input--mono" value="20" min="1" max="100" style="width:88px;">
-          </label>
-          <span class="field-hint">So sánh output giữa Code chính (Editor) và Code trâu (Brute-force), dừng ở test sai đầu tiên. Dùng Local Runner hoặc Wandbox.</span>
+
+      <div class="modal-body form-stack stress-body">
+        <div class="stress-controls-stack">
+          <!-- Hàng 1: Số test + nút nhanh -->
+          <div class="stress-row-count">
+            <label class="stress-count-label" for="stress-num-tests">Số test:</label>
+            <input type="number" id="stress-num-tests" class="input input--mono stress-num-input" value="20" min="1" max="500">
+            <div class="stress-count-pills" role="group" aria-label="Chọn nhanh số test">
+              <button type="button" class="btn btn--secondary btn--xs" data-stress-count="20">20</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-stress-count="100">100</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-stress-count="500">500</button>
+              <label class="gentest-checkbox stress-opt-toggle" title="Tắt tối ưu -O0 khi Stress Test để bắt đúng TLE/độ phức tạp như OJ; bỏ tick để đối chiếu với -O2">
+                <input type="checkbox" id="stress-opt-o0" checked>
+                <span class="mono">Dùng <b>-O0</b> (siết TLE)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Hàng 2: Nguồn sinh -->
+          <div class="stress-preset-row" id="stress-source-group" role="group" aria-label="Chọn nguồn sinh test">
+            <span class="stress-source-title">Nguồn sinh:</span>
+            <div class="stress-source-chips">
+              <button type="button" class="gentest-diff-pill is-active" data-stress-source="current" aria-pressed="true">Theo Gen Test</button>
+              <button type="button" class="gentest-diff-pill" data-stress-source="single" aria-pressed="false">1 số</button>
+              <button type="button" class="gentest-diff-pill" data-stress-source="tuple" aria-pressed="false">Cặp số</button>
+              <button type="button" class="gentest-diff-pill" data-stress-source="array" aria-pressed="false">Mảng</button>
+              <button type="button" class="gentest-diff-pill" data-stress-source="multi" aria-pressed="false">Multi-test</button>
+            </div>
+            <span id="stress-source-active-label" class="stress-source-label">Đang chọn: Theo Gen Test</span>
+          </div>
+
+          <!-- Hàng 3: Tham số riêng theo từng nguồn sinh (stressSourceConfigs) -->
+          <div id="stress-source-params" class="stress-params-box">
+            <!-- gentest -->
+            <div class="stress-param-pane" data-ss-pane="current">
+              <div class="stress-param-inline">
+                <span id="stress-gt-summary" class="field-hint">Đang dùng cấu hình mặc định từ Gen Test.</span>
+                <button type="button" id="btn-stress-open-gt" class="btn btn--secondary btn--xs">Mở/Nạp từ Gen Test</button>
+              </div>
+            </div>
+
+            <!-- single -->
+            <div class="stress-param-pane" data-ss-pane="single" hidden>
+              <div class="stress-param-grid">
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Min:</span><input type="text" id="ss-single-min" class="input input--mono stress-big-input" value="-1000000" autocomplete="off"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Max:</span><input type="text" id="ss-single-max" class="input input--mono stress-big-input" value="1000000" autocomplete="off"></label>
+              </div>
+            </div>
+
+            <!-- tuple -->
+            <div class="stress-param-pane" data-ss-pane="tuple" hidden>
+              <div class="stress-param-grid">
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">A min:</span><input type="text" id="ss-tuple-amin" class="input input--mono stress-small-input" value="1" autocomplete="off"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">A max:</span><input type="text" id="ss-tuple-amax" class="input input--mono stress-small-input" value="1000" autocomplete="off"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">B min:</span><input type="text" id="ss-tuple-bmin" class="input input--mono stress-small-input" value="1" autocomplete="off"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">B max:</span><input type="text" id="ss-tuple-bmax" class="input input--mono stress-small-input" value="1000" autocomplete="off"></label>
+              </div>
+              <label class="gentest-checkbox" style="margin-top:6px;"><input type="checkbox" id="ss-tuple-allow-gt" checked><span>Cho phép A &gt; B</span></label>
+            </div>
+
+            <!-- array -->
+            <div class="stress-param-pane" data-ss-pane="array" hidden>
+              <div class="stress-param-grid">
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">N min:</span><input type="number" id="ss-arr-nmin" class="input input--mono stress-num-input" value="1" min="0"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">N max:</span><input type="number" id="ss-arr-nmax" class="input input--mono stress-num-input" value="20" min="1"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Val min:</span><input type="text" id="ss-arr-vmin" class="input input--mono stress-small-input" value="-1000" autocomplete="off"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Val max:</span><input type="text" id="ss-arr-vmax" class="input input--mono stress-small-input" value="1000" autocomplete="off"></label>
+              </div>
+              <div class="stress-param-inline" style="margin-top:6px;">
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Dạng mảng:</span>
+                  <select id="ss-arr-shape" class="select select--xs">
+                    <option value="mixed">Biên + Random</option>
+                    <option value="asc">Tăng dần</option>
+                    <option value="desc">Giảm dần</option>
+                    <option value="equal">Bằng nhau</option>
+                    <option value="swap_adj">Swap kề</option>
+                    <option value="single">Rỗng / 1 phần tử</option>
+                  </select>
+                </label>
+                <span id="ss-arr-cap-hint" class="field-hint"></span>
+              </div>
+            </div>
+
+            <!-- multi -->
+            <div class="stress-param-pane" data-ss-pane="multi" hidden>
+              <div class="stress-param-grid">
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">T min:</span><input type="number" id="ss-mt-tmin" class="input input--mono stress-num-input" value="1" min="1"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">T max:</span><input type="number" id="ss-mt-tmax" class="input input--mono stress-num-input" value="5" min="1"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Max sum N:</span><input type="number" id="ss-mt-sumn" class="input input--mono stress-num-input" value="2000" min="1"></label>
+                <label class="stress-tl-item"><span class="field-hint stress-nowrap">Schema con:</span>
+                  <select id="ss-mt-inner" class="select select--xs">
+                    <option value="array">array</option>
+                    <option value="single">single</option>
+                    <option value="tuple">tuple</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <!-- Hàng phụ: Lấy từ Gen Test + Chiến lược biên -->
+            <div class="stress-strategy-bar">
+              <button type="button" id="btn-stress-sync-minmax" class="btn btn--secondary btn--xs" title="Đồng bộ N/Val từ Gen Test vào đúng nguồn đang chọn">Lấy từ Gen Test</button>
+              <div class="stress-strategy-group" id="stress-edge-strategy" role="group" aria-label="Tỉ lệ test biên">
+                <button type="button" class="gentest-diff-pill is-active" data-stress-strategy="mixed" aria-pressed="true">Biên + Random</button>
+                <button type="button" class="gentest-diff-pill" data-stress-strategy="edge" aria-pressed="false">Chỉ biên</button>
+                <button type="button" class="gentest-diff-pill" data-stress-strategy="random" aria-pressed="false">Random</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="stress-grid">
-          <div class="form-field">
-            <label for="stress-gen-input" class="field-label">Mẫu sinh test (hoặc JS expression trả về chuỗi stdin)</label>
+
+        <!-- 2 Chế độ đối chiếu -->
+        <div class="stress-compare-modes" role="radiogroup" aria-label="Chế độ đối chiếu">
+          <label class="stress-radio-pill">
+            <input type="radio" name="stress-compare-mode" value="brute" checked>
+            <span>So với Code trâu (Brute C++)</span>
+          </label>
+          <label class="stress-radio-pill">
+            <input type="radio" name="stress-compare-mode" value="stability">
+            <span>Kiểm tra chạy ổn (So tốc độ — No RE / TLE / Empty)</span>
+          </label>
+        </div>
+
+        <!-- Panel chế độ 1: Brute C++ -->
+        <div id="stress-brute-wrap" class="form-field">
+          <div class="stress-tl-row">
+            <label class="stress-tl-item">
+              <span class="field-hint stress-nowrap">Time limit main (ms):</span>
+              <input type="number" id="stress-tl-main" class="input input--mono stress-num-input" value="1000" min="200" max="15000" step="100">
+            </label>
+            <label class="stress-tl-item">
+              <span class="field-hint stress-nowrap">Time limit brute (ms):</span>
+              <input type="number" id="stress-tl-brute" class="input input--mono stress-num-input" value="5000" min="200" max="15000" step="500">
+            </label>
+            <label class="stress-tl-item">
+              <span class="field-hint stress-nowrap">So sánh:</span>
+              <select id="stress-cmp-mode" class="select select--xs">
+                <option value="trim">Bỏ khoảng trắng thừa</option>
+                <option value="exact">Chính xác</option>
+                <option value="eps">Sai số số thực (eps)</option>
+              </select>
+            </label>
+            <input type="text" id="stress-cmp-eps" class="input input--mono stress-eps-input" value="1e-6" hidden aria-label="Sai số eps">
+          </div>
+
+          <div id="stress-brute-n-warn" class="gentest-warn-banner" hidden>
+            <span id="stress-brute-n-warn-text">Cảnh báo: n lớn có thể làm Code trâu bị TLE — đang tự giới hạn an toàn cho Brute.</span>
+            <button type="button" id="btn-stress-unlimit-n" class="btn btn--secondary btn--xs" style="margin-left:8px;">Bỏ trần brute</button>
+          </div>
+          <div id="stress-brute-freopen-warn" class="gentest-warn-banner" hidden>
+            Nhắc I/O: Phát hiện <code>freopen(...)</code> trong Code trâu — hãy bọc <code>if (fopen(...))</code> hoặc xóa để khớp <code>stdin</code>.
+          </div>
+
+          <div class="stress-label-bar">
+            <label for="stress-brute-code" class="field-label">Code trâu (Brute-force C++17)</label>
+            <button type="button" id="btn-stress-copy-main" class="btn btn--secondary btn--xs">Copy từ main.cpp</button>
+          </div>
+          <textarea id="stress-brute-code" class="io-textarea" rows="5" placeholder="#include <bits/stdc++.h>&#10;using namespace std;&#10;int main(){ /* code trâu chậm nhưng đúng tuyệt đối */ }"></textarea>
+        </div>
+
+        <!-- Panel chế độ 2: Kiểm tra chạy ổn / So tốc độ -->
+        <div id="stress-stability-wrap" class="form-field" hidden>
+          <div class="stress-tl-row">
+            <label class="stress-tl-item">
+              <span class="field-hint stress-nowrap">Giới hạn thời gian chạy (ms):</span>
+              <input type="number" id="stress-tl-stability" class="input input--mono stress-num-input" value="1000" min="200" max="15000" step="100">
+            </label>
+            <span class="field-hint">Chỉ đo <code>runMs</code>, không tính <code>compileMs</code> · ưu tiên test biên/nặng để soi TLE.</span>
+          </div>
+          <div class="stress-heavy-row">
+            <span id="stress-heavy-badge" class="gentest-badge">Đang ép tải lớn: Max / Max-1 / N max</span>
+            <span id="stress-compile-badge" class="gentest-badge">Compile: -O0</span>
+            <span class="field-hint">Tự ưu tiên ca biên nặng nhất trong [Min, Max].</span>
+          </div>
+          <div id="stress-easy-warn" class="gentest-warn-banner" hidden>
+            Cảnh báo: Nguồn <b>Theo Gen Test</b> đang ở độ khó <b>Easy</b> — nên đổi sang <b>Hard</b> để soi TLE sát đề.
+          </div>
+          <div id="stress-big-n-warn" class="gentest-warn-banner" hidden>
+            Lưu ý cấu hình: <code>Max</code> đang rất lớn (&ge; 10<sup>9</sup>) trong khi <code>main.cpp</code> có vòng lặp <code>for</code> hoặc <code>freopen</code> — kiểm tra lại độ phức tạp <code>O(n)</code> vs <code>O(1)/O(log n)</code>.
+          </div>
+        </div>
+
+        <!-- Tùy chọn nâng cao JS (ẩn gọn mặc định) -->
+        <details id="stress-advanced-js" class="stress-adv-details">
+          <summary class="stress-adv-summary">Nâng cao (JS) — Ghi đè hàm sinh test (tùy chọn)</summary>
+          <div class="form-field" style="margin-top:8px;">
             <div class="field-inline" style="margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-              <label for="vip-stress-schema" class="field-hint">Schema sinh test nhanh:</label>
+              <label for="vip-stress-schema" class="field-hint">Schema nhanh:</label>
               <select id="vip-stress-schema" class="select select--xs">
                 <option value="custom">Tùy chỉnh (JS)</option>
                 <option value="array">Mảng số nguyên (n ≤ 20)</option>
@@ -1742,21 +1917,274 @@
               </select>
               <button type="button" id="vip-btn-save-counterex" class="btn btn--secondary btn--xs" disabled>Lưu counterexample vào Input</button>
             </div>
-            <textarea id="stress-gen-input" class="io-textarea" rows="5" placeholder="// Ví dụ JS:&#10;const n = 1 + Math.floor(Math.random()*20);&#10;const a = Array.from({length:n}, () => Math.floor(Math.random()*100));&#10;return n + '\n' + a.join(' ');"></textarea>
+            <textarea id="stress-gen-input" class="io-textarea" rows="3" placeholder="// Chỉ dùng nếu muốn tự viết JS sinh stdin..."></textarea>
           </div>
-          <div class="form-field">
-            <label for="stress-brute-code" class="field-label">Code trâu (Brute-force C++17)</label>
-            <textarea id="stress-brute-code" class="io-textarea" rows="5" placeholder="#include <bits/stdc++.h>&#10;using namespace std;&#10;int main(){ /* code trâu chậm nhưng đúng tuyệt đối */ }"></textarea>
-          </div>
-        </div>
-        <pre id="stress-result" class="io-output" style="min-height:92px;">Chưa chạy Stress Test.</pre>
+        </details>
+
+        <div id="stress-result" class="stress-result-panel">Chưa chạy Stress Test.</div>
       </div>
-      <div class="modal-footer">
-        <button type="button" id="btn-stop-stress-test" class="btn btn--destructive btn--sm" disabled>Dừng</button>
-        <button type="button" id="btn-run-stress-test" class="btn btn--primary btn--sm">Chạy Stress Test</button>
+
+      <div class="modal-footer gentest-footer">
+        <div class="gentest-footer-right">
+          <button type="button" id="btn-stress-copy-input" class="btn btn--ghost btn--sm" disabled>Copy Input</button>
+          <button type="button" id="btn-stress-use-stdin" class="btn btn--secondary btn--sm" disabled>Đưa vào stdin</button>
+          <button type="button" id="btn-load-seed-to-gentest" class="btn btn--secondary btn--sm">Nạp seed vào Gen Test</button>
+        </div>
+        <div class="gentest-footer-right">
+          <button type="button" id="btn-stop-stress-test" class="btn btn--destructive btn--sm" disabled>Dừng</button>
+          <button type="button" id="btn-stress-run-special" class="btn btn--secondary btn--sm" title="Chạy ngay bộ test đặc biệt / bẫy overflow (Min, Max, 0, ±1, ±2^31-1, ±2^62, ±10^9, ±10^18, mảng đặc biệt)">Chạy bộ test đặc biệt</button>
+          <button type="button" id="btn-run-stress-test" class="btn btn--primary btn--sm">Chạy Stress Test</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Gen Test VIP Pro Modal (9 OUTPUT_SCHEMAS + Unified Modal Controller) -->
+  <div id="modal-gentest" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gentest-modal-title" hidden style="display:none;pointer-events:none;">
+    <div class="modal-dialog modal-dialog--lg gentest-dialog">
+      <div class="modal-header">
+        <div class="gentest-title-wrap">
+          <h2 id="gentest-modal-title" class="modal-title">Gen Test · Sinh test biên VIP Pro</h2>
+          <span class="gentest-badge">9 Schemas · Seeded</span>
+        </div>
+        <div class="gentest-header-actions">
+          <button type="button" id="gt-btn-open-stress" class="btn btn--ghost btn--xs">Mở Stress Test</button>
+          <button type="button" id="btn-close-gentest" class="btn btn--ghost btn--icon" aria-label="Đóng Gen Test">
+            <svg class="icon" aria-hidden="true"><use href="#ic-x"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body gentest-body">
+        <div class="gentest-mode-tabs" role="tablist" aria-label="9 chế độ sinh test">
+          <button type="button" class="gentest-mode-tab is-active" role="tab" aria-selected="true" data-gt-mode="single">Single</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="tuple">Pair / Tuple</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="array">Array</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="string">String</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="matrix">Matrix</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="grid">Grid (#/.)</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="tree">Tree</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="graph">Graph</button>
+          <button type="button" class="gentest-mode-tab" role="tab" aria-selected="false" data-gt-mode="multi">Multi-test</button>
+        </div>
+
+        <div class="gentest-top-controls">
+          <div class="gentest-diff-group" aria-label="Độ khó">
+            <span class="field-label">Độ khó:</span>
+            <button type="button" class="gentest-diff-pill" data-gt-diff="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="gentest-diff-pill" data-gt-diff="medium" aria-pressed="false">Medium</button>
+            <button type="button" class="gentest-diff-pill is-active" data-gt-diff="hard" aria-pressed="true">Hard</button>
+          </div>
+          <label class="gentest-seed-group">
+            <span class="field-label">Seed:</span>
+            <input type="text" id="gt-seed" class="input input--mono gentest-seed-input" autocomplete="off" placeholder="Để trống = ngẫu nhiên">
+            <button type="button" id="gt-btn-random-seed" class="btn btn--ghost btn--xs" title="Sinh lại với seed ngẫu nhiên mới">Đổi seed</button>
+          </label>
+        </div>
+
+        <div class="gentest-panes">
+          <!-- 1. single -->
+          <div class="gentest-pane" data-gt-pane="single">
+            <div class="gentest-grid gentest-grid--3">
+              <label class="form-field"><span class="field-label">valMin</span><input type="number" id="gt-single-min" class="input input--mono" value="-100"></label>
+              <label class="form-field"><span class="field-label">valMax</span><input type="number" id="gt-single-max" class="input input--mono" value="1000"></label>
+              <label class="form-field"><span class="field-label">Mode</span>
+                <select id="gt-single-mode" class="select select--xs">
+                  <option value="edge">edge (0, ±1, biên, ±2^k)</option>
+                  <option value="random">random</option>
+                  <option value="pow2">pow2 (±2^k)</option>
+                  <option value="sign_mix">sign_mix (đổi dấu)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. tuple -->
+          <div class="gentest-pane" data-gt-pane="tuple" hidden>
+            <div class="gentest-inline-select" style="margin-top:0;margin-bottom:8px;">
+              <label class="field-inline"><span class="field-label">Số phần tử:</span>
+                <select id="gt-tuple-count" class="select select--xs">
+                  <option value="2">2 (Pair: x y)</option>
+                  <option value="3">3 (Triple: x y z)</option>
+                </select>
+              </label>
+              <label class="gentest-checkbox"><input type="checkbox" id="gt-tuple-allow-equal" checked><span>Cho phép bằng nhau (allowEqual)</span></label>
+            </div>
+            <div class="gentest-grid">
+              <label class="form-field"><span class="field-label">x min</span><input type="number" id="gt-tuple-min-0" class="input input--mono" value="1"></label>
+              <label class="form-field"><span class="field-label">x max</span><input type="number" id="gt-tuple-max-0" class="input input--mono" value="100"></label>
+              <label class="form-field"><span class="field-label">y min</span><input type="number" id="gt-tuple-min-1" class="input input--mono" value="1"></label>
+              <label class="form-field"><span class="field-label">y max</span><input type="number" id="gt-tuple-max-1" class="input input--mono" value="100"></label>
+            </div>
+            <div class="gentest-grid" id="gt-tuple-row-2" style="margin-top:8px;" hidden>
+              <label class="form-field"><span class="field-label">z min</span><input type="number" id="gt-tuple-min-2" class="input input--mono" value="1"></label>
+              <label class="form-field"><span class="field-label">z max</span><input type="number" id="gt-tuple-max-2" class="input input--mono" value="100"></label>
+            </div>
+          </div>
+
+          <!-- 3. array -->
+          <div class="gentest-pane" data-gt-pane="array" hidden>
+            <div class="gentest-grid">
+              <label class="form-field"><span class="field-label">N min</span><input type="number" id="gt-arr-n-min" class="input input--mono" value="1" min="1"></label>
+              <label class="form-field"><span class="field-label">N max</span><input type="number" id="gt-arr-n-max" class="input input--mono" value="15" min="1"></label>
+              <label class="form-field"><span class="field-label">valMin</span><input type="number" id="gt-arr-val-min" class="input input--mono" value="-100"></label>
+              <label class="form-field"><span class="field-label">valMax</span><input type="number" id="gt-arr-val-max" class="input input--mono" value="100"></label>
+            </div>
+            <label class="gentest-inline-select">
+              <span class="field-label">hardPreset:</span>
+              <select id="gt-arr-hard-preset" class="select select--xs">
+                <option value="auto">auto (tự trộn 5 kiểu)</option>
+                <option value="sorted">sorted (tăng dần)</option>
+                <option value="rev">rev (giảm dần)</option>
+                <option value="equal">equal (bằng nhau)</option>
+                <option value="swap_adj">swap_adj (gần sắp xếp)</option>
+                <option value="edge_mix">edge_mix (chạm biên)</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- 4. string -->
+          <div class="gentest-pane" data-gt-pane="string" hidden>
+            <div class="gentest-grid">
+              <label class="form-field"><span class="field-label">lenMin</span><input type="number" id="gt-str-len-min" class="input input--mono" value="5" min="1"></label>
+              <label class="form-field"><span class="field-label">lenMax</span><input type="number" id="gt-str-len-max" class="input input--mono" value="30" min="1"></label>
+              <label class="form-field gentest-span-2"><span class="field-label">charset</span><input type="text" id="gt-str-charset" class="input input--mono" value="abcdefghijklmnopqrstuvwxyz" autocomplete="off"></label>
+            </div>
+            <div class="gentest-quick-row">
+              <button type="button" class="btn btn--secondary btn--xs" data-gt-charset="abcdefghijklmnopqrstuvwxyz">a-z</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-gt-charset="01">0-1</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-gt-charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ">A-Z</button>
+              <button type="button" class="btn btn--secondary btn--xs" data-gt-charset="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789">alnum</button>
+              <select id="gt-str-hard-preset" class="select select--xs" style="margin-left:auto;">
+                <option value="auto">hardPreset: auto</option>
+                <option value="mono">mono (1 ký tự)</option>
+                <option value="periodic">periodic (tuần hoàn)</option>
+                <option value="palindrome">palindrome</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5. matrix -->
+          <div class="gentest-pane" data-gt-pane="matrix" hidden>
+            <div class="gentest-grid gentest-grid--3">
+              <label class="form-field"><span class="field-label">R min</span><input type="number" id="gt-mat-r-min" class="input input--mono" value="2" min="1"></label>
+              <label class="form-field"><span class="field-label">R max</span><input type="number" id="gt-mat-r-max" class="input input--mono" value="6" min="1"></label>
+              <label class="form-field"><span class="field-label">C min</span><input type="number" id="gt-mat-c-min" class="input input--mono" value="2" min="1"></label>
+              <label class="form-field"><span class="field-label">C max</span><input type="number" id="gt-mat-c-max" class="input input--mono" value="6" min="1"></label>
+              <label class="form-field"><span class="field-label">valMin</span><input type="number" id="gt-mat-val-min" class="input input--mono" value="0"></label>
+              <label class="form-field"><span class="field-label">valMax</span><input type="number" id="gt-mat-val-max" class="input input--mono" value="9"></label>
+            </div>
+          </div>
+
+          <!-- 6. grid -->
+          <div class="gentest-pane" data-gt-pane="grid" hidden>
+            <div class="gentest-grid gentest-grid--3">
+              <label class="form-field"><span class="field-label">R min</span><input type="number" id="gt-grid-r-min" class="input input--mono" value="4" min="1"></label>
+              <label class="form-field"><span class="field-label">R max</span><input type="number" id="gt-grid-r-max" class="input input--mono" value="10" min="1"></label>
+              <label class="form-field"><span class="field-label">C min</span><input type="number" id="gt-grid-c-min" class="input input--mono" value="4" min="1"></label>
+              <label class="form-field"><span class="field-label">C max</span><input type="number" id="gt-grid-c-max" class="input input--mono" value="10" min="1"></label>
+              <label class="form-field"><span class="field-label">wallPercent (%)</span><input type="number" id="gt-grid-wall" class="input input--mono" value="30" min="0" max="100"></label>
+              <label class="form-field"><span class="field-label">hardPreset</span>
+                <select id="gt-grid-hard-preset" class="select select--xs">
+                  <option value="auto">auto</option>
+                  <option value="all_wall">all_wall (toàn #)</option>
+                  <option value="no_wall">no_wall (toàn .)</option>
+                  <option value="block_ends">block_ends (chặn 2 đầu)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- 7. tree -->
+          <div class="gentest-pane" data-gt-pane="tree" hidden>
+            <div class="gentest-grid">
+              <label class="form-field"><span class="field-label">N min</span><input type="number" id="gt-tree-n-min" class="input input--mono" value="5" min="1"></label>
+              <label class="form-field"><span class="field-label">N max</span><input type="number" id="gt-tree-n-max" class="input input--mono" value="15" min="1"></label>
+              <div class="gentest-weight-toggle gentest-span-2">
+                <label class="gentest-checkbox"><input type="checkbox" id="gt-tree-weighted" checked><span>weighted (có trọng số)</span></label>
+                <div class="gentest-weight-pair">
+                  <input type="number" id="gt-tree-w-min" class="input input--mono" value="1" aria-label="wMin">
+                  <span class="field-hint">→</span>
+                  <input type="number" id="gt-tree-w-max" class="input input--mono" value="100" aria-label="wMax">
+                </div>
+              </div>
+            </div>
+            <label class="gentest-inline-select">
+              <span class="field-label">topo:</span>
+              <select id="gt-tree-topo" class="select select--xs">
+                <option value="auto">auto</option>
+                <option value="random">random</option>
+                <option value="line">line (Bamboo)</option>
+                <option value="star">star (Hình sao)</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- 8. graph -->
+          <div class="gentest-pane" data-gt-pane="graph" hidden>
+            <div class="gentest-grid">
+              <label class="form-field"><span class="field-label">N min</span><input type="number" id="gt-grp-n-min" class="input input--mono" value="4" min="2"></label>
+              <label class="form-field"><span class="field-label">N max</span><input type="number" id="gt-grp-n-max" class="input input--mono" value="10" min="2"></label>
+              <label class="form-field"><span class="field-label">M min</span><input type="number" id="gt-grp-m-min" class="input input--mono" value="4" min="0"></label>
+              <label class="form-field"><span class="field-label">M max</span><input type="number" id="gt-grp-m-max" class="input input--mono" value="15" min="0"></label>
+            </div>
+            <div class="gentest-quick-row">
+              <label class="gentest-checkbox"><input type="checkbox" id="gt-grp-directed"><span>directed</span></label>
+              <label class="gentest-checkbox"><input type="checkbox" id="gt-grp-dag"><span>DAG</span></label>
+              <label class="gentest-checkbox"><input type="checkbox" id="gt-grp-weighted"><span>weighted</span></label>
+              <label class="gentest-checkbox"><input type="checkbox" id="gt-grp-multi"><span>allowMulti</span></label>
+              <div class="gentest-weight-pair" style="margin-left:auto;max-width:190px;">
+                <input type="number" id="gt-grp-w-min" class="input input--mono" value="1" aria-label="graph wMin">
+                <span class="field-hint">→</span>
+                <input type="number" id="gt-grp-w-max" class="input input--mono" value="100" aria-label="graph wMax">
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. multi -->
+          <div class="gentest-pane" data-gt-pane="multi" hidden>
+            <div class="gentest-grid gentest-grid--3">
+              <label class="form-field"><span class="field-label">T min</span><input type="number" id="gt-mt-t-min" class="input input--mono" value="2" min="1"></label>
+              <label class="form-field"><span class="field-label">T max</span><input type="number" id="gt-mt-t-max" class="input input--mono" value="5" min="1"></label>
+              <label class="form-field"><span class="field-label">sumLimit</span><input type="number" id="gt-mt-sum-limit" class="input input--mono" value="200000" min="1"></label>
+              <label class="form-field"><span class="field-label">innerType</span>
+                <select id="gt-mt-inner" class="select select--xs">
+                  <option value="query">query (n q + l r)</option>
+                  <option value="single">single</option>
+                  <option value="numbers_line">numbers_line</option>
+                  <option value="array">array</option>
+                  <option value="string">string</option>
+                </select>
+              </label>
+              <label class="form-field"><span class="field-label">N / Q min</span><input type="number" id="gt-mt-n-min" class="input input--mono" value="3" min="1"></label>
+              <label class="form-field"><span class="field-label">N / Q max</span><input type="number" id="gt-mt-n-max" class="input input--mono" value="8" min="1"></label>
+            </div>
+            <div class="gentest-grid" style="margin-top:8px;">
+              <label class="form-field"><span class="field-label">valMin</span><input type="number" id="gt-mt-val-min" class="input input--mono" value="-100"></label>
+              <label class="form-field"><span class="field-label">valMax</span><input type="number" id="gt-mt-val-max" class="input input--mono" value="100"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="gentest-preview-wrap">
+          <div class="gentest-preview-head">
+            <span class="field-label">Preview</span>
+            <span id="gt-meta" class="gentest-meta mono">Chưa sinh test.</span>
+          </div>
+          <div id="gt-preview-warn" class="gentest-warn-banner" hidden></div>
+          <pre id="gt-preview" class="io-output gentest-preview-box"></pre>
+        </div>
+      </div>
+
+      <div class="modal-footer gentest-footer">
+        <span class="field-hint">Tự động cập nhật Preview khi đổi thông số hoặc seed.</span>
+        <div class="gentest-footer-right">
+          <button type="button" id="gt-btn-copy" class="btn btn--ghost btn--sm">Copy</button>
+          <button type="button" id="gt-btn-download" class="btn btn--secondary btn--sm">Tải .INP</button>
+          <button type="button" id="gt-btn-use-stdin" class="btn btn--primary btn--sm">Đưa vào stdin</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

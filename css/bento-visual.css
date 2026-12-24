@@ -361,3 +361,312 @@ button.vip-mastery-card:hover {
 button.vip-mastery-card.is-unpracticed {
   opacity: 0.58;
 }
+
+
+/* === AI Assessment Clean Polish === */
+.aura-metric-row { padding: 9px 12px !important; }
+.aura-metric-head { align-items: flex-start !important; gap: 10px !important; }
+.aura-metric-label { flex-shrink: 0 !important; }
+.aura-metric-val {
+  white-space: normal !important;
+  text-align: right !important;
+  line-height: 1.38 !important;
+  word-break: break-word !important;
+  max-width: 72% !important;
+  font-size: 12px !important;
+}
+.ai-complexity-compare { gap: 8px !important; margin: 10px 0 !important; }
+.ai-cpx-box { padding: 10px 14px !important; min-height: unset !important; }
+.ai-cpx-val { font-size: 16px !important; margin-top: 2px !important; }
+.ai-review-tabs {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 4px !important;
+  padding-bottom: 6px !important;
+}
+.ai-review-tab {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+
+
+/* === Gen Test VIP Pro Modal === */
+.gentest-dialog { max-width: 780px; width: 95vw; }
+.gentest-title-wrap { display: flex; align-items: center; gap: 10px; }
+.gentest-badge {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+  padding: 2px 8px; border-radius: 999px;
+  color: #22d3ee; background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+.gentest-header-actions { display: flex; align-items: center; gap: 6px; }
+.gentest-body { display: flex; flex-direction: column; gap: 12px; }
+.gentest-mode-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.gentest-mode-tab {
+  background: rgba(15, 23, 42, 0.72); color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px; padding: 6px 12px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.gentest-mode-tab:hover { border-color: rgba(34, 211, 238, 0.45); color: #f8fafc; }
+.gentest-mode-tab.is-active {
+  background: rgba(29, 78, 216, 0.28);
+  border-color: #22d3ee; color: #f8fafc;
+}
+.gentest-top-controls {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px;
+}
+.gentest-diff-group, .gentest-seed-group { display: flex; align-items: center; gap: 6px; }
+.gentest-diff-pill {
+  background: rgba(15, 23, 42, 0.7); color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 999px; padding: 4px 12px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.gentest-diff-pill.is-active[data-gt-diff="easy"] { color: #34d399; border-color: #10b981; background: rgba(16, 185, 129, 0.14); }
+.gentest-diff-pill.is-active[data-gt-diff="medium"] { color: #fbbf24; border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+.gentest-diff-pill.is-active[data-gt-diff="hard"] { color: #fb7185; border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); }
+.gentest-seed-input { width: 170px; padding: 4px 8px; font-size: 12px; }
+.gentest-panes {
+  background: rgba(9, 14, 28, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px; padding: 12px;
+}
+.gentest-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.gentest-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gentest-span-2 { grid-column: span 2; }
+.gentest-inline-select { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.gentest-quick-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.gentest-weight-toggle { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.gentest-checkbox { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
+.gentest-weight-pair { display: flex; align-items: center; gap: 6px; }
+.gentest-weight-pair input { width: 100%; }
+.gentest-preview-wrap { display: flex; flex-direction: column; gap: 6px; }
+.gentest-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gentest-meta { font-size: 11px; color: #22d3ee; }
+.gentest-preview-box {
+  min-height: 120px; max-height: 220px; overflow: auto;
+  margin: 0; white-space: pre; font-size: 12.5px; line-height: 1.45;
+  background: rgba(6, 11, 22, 0.9);
+  border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 8px; padding: 10px 12px;
+}
+.gentest-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gentest-footer-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .gentest-grid, .gentest-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* === Modal Backdrop Safety + Preview Truncation Banner === */
+.modal-backdrop[hidden] { display: none !important; pointer-events: none !important; }
+.gentest-warn-banner {
+  font-size: 11.5px; color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 6px; padding: 6px 10px;
+}
+
+
+/* === Stress Test 1-Click Friendly UI === */
+.stress-dialog { max-width: 820px; width: 95vw; }
+.stress-body { display: flex; flex-direction: column; gap: 10px; }
+.stress-controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.stress-count-pills, .stress-preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.stress-compare-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.stress-radio-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(15, 23, 42, 0.72); color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+}
+.stress-radio-pill input { accent-color: #22d3ee; }
+.stress-label-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.stress-adv-details {
+  background: rgba(9, 14, 28, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px; padding: 8px 10px;
+}
+.stress-adv-summary { cursor: pointer; font-size: 12px; font-weight: 600; color: #94a3b8; }
+.stress-result-panel {
+  background: rgba(6, 11, 22, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px; padding: 10px 12px; font-size: 12.5px; min-height: 64px;
+}
+.stress-summary { font-weight: 600; color: #e2e8f0; }
+.stress-summary--pass { color: #34d399; }
+.stress-summary--fail { color: #fb7185; }
+.stress-result-table { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+.stress-result-table th, .stress-result-table td {
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 6px 8px; vertical-align: top; text-align: left; word-break: break-word;
+}
+.stress-result-table th { font-size: 11px; color: #94a3b8; background: rgba(15, 23, 42, 0.7); }
+.stress-result-table pre { margin: 0; white-space: pre-wrap; max-height: 140px; overflow: auto; font-size: 12px; }
+.stress-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+
+
+/* === Stress Test Source Chips Active State & Hit-Target Fix === */
+.stress-preset-row,
+.stress-preset-row [data-stress-source] {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+.gentest-diff-pill.is-active[data-stress-source] {
+  color: #e0f2fe !important;
+  border-color: #22d3ee !important;
+  background: rgba(34, 211, 238, 0.18) !important;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+}
+.stress-source-label {
+  font-size: 11.5px;
+  color: #22d3ee;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+
+/* === Stress Test 2-Row Controls Layout (Zero Label Squeeze) === */
+.stress-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(9, 14, 28, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.stress-row-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.stress-count-label,
+.stress-source-title {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.stress-num-input {
+  width: 78px !important;
+  min-width: 78px !important;
+  max-width: 78px !important;
+  flex-shrink: 0 !important;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+.stress-count-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.stress-preset-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+.stress-source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.stress-source-label {
+  grid-column: 2;
+  margin-left: 0 !important;
+}
+@media (max-width: 560px) {
+  .stress-preset-row { grid-template-columns: 1fr; }
+  .stress-source-label { grid-column: 1; }
+}
+
+
+/* === Stress Test Time Limit Row & Exact 2-Row Grid Tuning === */
+.stress-controls-stack { gap: 10px !important; }
+.stress-row-count {
+  display: grid !important;
+  grid-template-columns: auto auto 1fr !important;
+  gap: 10px 12px !important;
+  align-items: center !important;
+}
+.stress-row-count > .stress-count-label { white-space: nowrap !important; flex-shrink: 0 !important; }
+.stress-num-input { width: 82px !important; min-width: 82px !important; max-width: 82px !important; }
+.stress-tl-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px;
+}
+.stress-tl-item { display: inline-flex; align-items: center; gap: 6px; }
+.stress-nowrap { white-space: nowrap !important; flex-shrink: 0 !important; }
+
+
+/* === Stress Test Min/Max (BigInt) & Edge Strategy Row === */
+.stress-minmax-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.stress-big-input { width: 132px !important; min-width: 110px; padding: 4px 8px; font-size: 12px; }
+.stress-eps-input { width: 78px !important; padding: 4px 6px; font-size: 12px; }
+.stress-strategy-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.gentest-diff-pill.is-active[data-stress-strategy] {
+  color: #e0f2fe !important;
+  border-color: #22d3ee !important;
+  background: rgba(34, 211, 238, 0.16) !important;
+}
+
+
+/* === Stress Test Heavy-Load Badge & Slowest Input === */
+.stress-heavy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.stress-slow-input {
+  margin: 6px 0 0; max-height: 110px; overflow: auto;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 6px; padding: 6px 8px; font-size: 11.5px; color: #e2e8f0;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+
+/* === Stress Test -O0 Toggle === */
+.stress-opt-toggle { margin-left: 8px; white-space: nowrap; font-size: 11.5px; color: #cbd5e1; }
+
+
+/* === Stress Test Per-Source Params Box === */
+.stress-params-box {
+  background: rgba(6, 11, 22, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stress-param-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.stress-param-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stress-small-input { width: 100px !important; min-width: 88px; padding: 4px 8px; font-size: 12px; }
+.stress-strategy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}

@@ -71,7 +71,7 @@
         key: "algorithm",
         label: "Algorithm",
         score: algScore,
-        text: algScore !== null ? `${algScore}/10` : algFit.slice(0, 34),
+        text: algScore !== null ? `${algScore}/10` : algFit,
         progress: algScore !== null ? Math.round(algScore * 10) : null
       });
     }
@@ -88,7 +88,7 @@
         key: "efficiency",
         label: "Efficiency",
         score: cpxScore,
-        text: cpxScore !== null ? `${cpxScore}/10` : effText.slice(0, 28),
+        text: cpxScore !== null ? `${cpxScore}/10` : effText,
         progress: cpxScore !== null ? Math.round(cpxScore * 10) : null
       });
     }
@@ -104,7 +104,7 @@
         key: "code_quality",
         label: "Code Quality",
         score: crScore,
-        text: crScore !== null ? `${crScore}/10` : crText.slice(0, 34),
+        text: crScore !== null ? `${crScore}/10` : crText,
         progress: crScore !== null ? Math.round(crScore * 10) : null
       });
     }
@@ -130,7 +130,7 @@
           <div class="aura-metric-track" role="progressbar" aria-valuenow="${m.progress}" aria-valuemin="0" aria-valuemax="100">
             <div class="aura-metric-fill" style="width:${m.progress}%"></div>
           </div>
-        ` : `<div class="aura-metric-meta">Dữ liệu định tính · AI_INFERRED</div>`}
+        ` : ""}
       </div>
     `).join("");
   }

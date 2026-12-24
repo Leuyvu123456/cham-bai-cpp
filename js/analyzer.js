@@ -651,7 +651,8 @@ async function readServerSseStream(endpoint, bodyPayload, signal, callbacks) {
   });
 
   const streamStartedAt = Date.now();
-  while (true) {
+  let streamFinished = false;
+  while (!streamFinished) {
     if (Date.now() - streamStartedAt > 45000) {
       try { reader.cancel(); } catch (_) {}
       throw new Error("SSE_OVERALL_TIMEOUT");
@@ -674,8 +675,16 @@ async function readServerSseStream(endpoint, bodyPayload, signal, callbacks) {
         }
       } else if (ev.event === "error") {
         streamError = (p && p.message) ? String(p.message) : "Lỗi SSE stream.";
+        streamFinished = true;
+        break;
+      } else if (ev.event === "done") {
+        streamFinished = true;
+        break;
       }
     }
+  }
+  if (streamFinished) {
+    try { await reader.cancel(); } catch (_) {}
   }
 
   // Flush remaining bytes if any

@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 server.py — Local C++17 Runner & Real SSE AI Streaming Server (Python Standard Library only).
 
@@ -106,9 +105,17 @@ def validate_request(payload: dict) -> tuple[bool, str]:
     if standard not in ALLOWED_STANDARDS:
         return False, f"Chuẩn biên dịch không được hỗ trợ: {standard}."
 
-    time_limit = payload.get("timeLimit", EXECUTION_TIMEOUT * 1000)
-    if not isinstance(time_limit, (int, float)) or time_limit < 200 or time_limit > 10000:
-        return False, "Trường 'timeLimit' phải nằm trong khoảng 200..10000 ms."
+    time_limit = payload.get("timeLimitMs", payload.get("timeLimit", EXECUTION_TIMEOUT * 1000))
+    if not isinstance(time_limit, (int, float)) or time_limit < 200 or time_limit > 15000:
+        return False, "Trường 'timeLimit' phải nằm trong khoảng 200..15000 ms."
+
+    raw_opt = payload.get("optLevel")
+    if raw_opt is None:
+        raw_opt = payload.get("optimize")
+    if raw_opt is not None:
+        opt_str = str(raw_opt).strip()
+        if opt_str not in ("-O2", "-O0"):
+            return False, "Trường 'optLevel' chỉ chấp nhận '-O2' hoặc '-O0'."
 
     return True, ""
 
@@ -126,7 +133,7 @@ def cleanup_temp_files(paths: list) -> None:
             pass
 
 
-def compile_cpp(source_path: str, output_path: str, std: str = DEFAULT_STANDARD) -> dict:
+def compile_cpp(source_path: str, output_path: str, std: str = DEFAULT_STANDARD, opt_level: str = "-O2") -> dict:
     """Biên dịch mã nguồn C++ bằng g++ không dùng shell=True."""
     if not compiler_exists(DEFAULT_COMPILER):
         return {
@@ -135,9 +142,10 @@ def compile_cpp(source_path: str, output_path: str, std: str = DEFAULT_STANDARD)
             "compileTimeMs": 0,
         }
 
+    safe_opt = opt_level if opt_level in ("-O2", "-O0") else "-O2"
     cmd = [
         DEFAULT_COMPILER,
-        "-O2",
+        safe_opt,
         f"-std={std}",
         "-Wall",
         "-Wextra",
@@ -176,13 +184,15 @@ def compile_cpp(source_path: str, output_path: str, std: str = DEFAULT_STANDARD)
 
 
 def execute_cpp(binary_path: str, stdin_data: str, timeout_ms: int = EXECUTION_TIMEOUT * 1000, job_id: str | None = None) -> dict:
-    """Thực thi binary đã biên dịch với timeout và theo dõi tiến trình theo job_id."""
-    timeout_sec = max(0.2, min(10.0, timeout_ms / 1000.0))
+    """Thực thi binary đã biên dịch trong thư mục tạm riêng (chống xung đột freopen)."""
+    timeout_sec = max(0.2, min(15.0, timeout_ms / 1000.0))
+    work_dir = os.path.dirname(binary_path) or None
     start = time.perf_counter()
     proc = None
     try:
         proc = subprocess.Popen(
             [binary_path],
+            cwd=work_dir,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -199,18 +209,28 @@ def execute_cpp(binary_path: str, stdin_data: str, timeout_ms: int = EXECUTION_T
         if proc.returncode != 0:
             return {
                 "success": True,
+                "ok": False,
                 "verdict": "RE",
+                "status": "RE",
+                "exitCode": proc.returncode,
+                "timedOut": False,
                 "stdout": (stdout or "")[:MAX_OUTPUT_BYTES],
                 "stderr": ((stderr or "") + f"\nExit code: {proc.returncode}").strip()[:MAX_OUTPUT_BYTES],
                 "executionTimeMs": elapsed_ms,
+                "runMs": elapsed_ms,
             }
 
         return {
             "success": True,
+            "ok": True,
             "verdict": "AC",
+            "status": "OK",
+            "exitCode": 0,
+            "timedOut": False,
             "stdout": (stdout or "")[:MAX_OUTPUT_BYTES],
             "stderr": (stderr or "")[:MAX_OUTPUT_BYTES],
             "executionTimeMs": elapsed_ms,
+            "runMs": elapsed_ms,
         }
     except subprocess.TimeoutExpired:
         if proc is not None:
@@ -219,19 +239,29 @@ def execute_cpp(binary_path: str, stdin_data: str, timeout_ms: int = EXECUTION_T
         elapsed_ms = int((time.perf_counter() - start) * 1000)
         return {
             "success": True,
+            "ok": False,
             "verdict": "TLE",
+            "status": "TLE",
+            "exitCode": None,
+            "timedOut": True,
             "stdout": "",
             "stderr": f"Time Limit Exceeded ({int(timeout_sec * 1000)} ms).",
             "executionTimeMs": elapsed_ms,
+            "runMs": elapsed_ms,
         }
     except OSError as exc:
         elapsed_ms = int((time.perf_counter() - start) * 1000)
         return {
             "success": False,
+            "ok": False,
             "verdict": "RE",
+            "status": "RE",
+            "exitCode": None,
+            "timedOut": False,
             "stdout": "",
             "stderr": f"Không thể thực thi binary: {exc}",
             "executionTimeMs": elapsed_ms,
+            "runMs": elapsed_ms,
         }
     finally:
         if job_id:
@@ -270,9 +300,18 @@ def handle_run(request_payload: dict) -> dict:
         }
 
     code = request_payload["code"]
-    stdin_data = request_payload.get("input", "")
-    standard = str(request_payload.get("standard", DEFAULT_STANDARD)).lower().strip()
-    time_limit = int(request_payload.get("timeLimit", EXECUTION_TIMEOUT * 1000))
+    stdin_data = request_payload.get("input")
+    if stdin_data is None:
+        stdin_data = request_payload.get("stdin", "")
+    standard = str(request_payload.get("standard") or request_payload.get("std") or DEFAULT_STANDARD).lower().strip()
+    raw_tl = request_payload.get("timeLimitMs", request_payload.get("timeLimit", EXECUTION_TIMEOUT * 1000))
+    time_limit = max(200, min(15000, int(raw_tl or EXECUTION_TIMEOUT * 1000)))
+    raw_opt = request_payload.get("optLevel")
+    if raw_opt is None:
+        raw_opt = request_payload.get("optimize")
+    opt_level = str(raw_opt).strip() if raw_opt is not None else "-O2"
+    if opt_level not in ("-O2", "-O0"):
+        opt_level = "-O2"
     job_id = str(request_payload.get("jobId", "")).strip() or None
 
     temp_dir = tempfile.mkdtemp(prefix="hsg_cpp_runner_")
@@ -282,27 +321,41 @@ def handle_run(request_payload: dict) -> dict:
 
     try:
         Path(source_path).write_text(code, encoding="utf-8")
-        compile_res = compile_cpp(source_path, binary_path, std=standard)
+        compile_res = compile_cpp(source_path, binary_path, std=standard, opt_level=opt_level)
         if not compile_res["compileSuccess"]:
             return {
                 "success": True,
+                "ok": False,
                 "compileSuccess": False,
                 "stdout": "",
                 "stderr": compile_res["stderr"],
                 "compileTimeMs": compile_res["compileTimeMs"],
+                "compileMs": compile_res["compileTimeMs"],
                 "executionTimeMs": 0,
+                "runMs": 0,
+                "exitCode": None,
+                "timedOut": False,
                 "verdict": "CE",
+                "status": "CE",
+                "optLevel": opt_level,
             }
 
         exec_res = execute_cpp(binary_path, stdin_data, timeout_ms=time_limit, job_id=job_id)
         return {
             "success": exec_res["success"],
+            "ok": exec_res["ok"],
             "compileSuccess": True,
             "stdout": exec_res["stdout"],
             "stderr": exec_res["stderr"] or compile_res["stderr"],
             "compileTimeMs": compile_res["compileTimeMs"],
+            "compileMs": compile_res["compileTimeMs"],
             "executionTimeMs": exec_res["executionTimeMs"],
+            "runMs": exec_res["runMs"],
+            "exitCode": exec_res["exitCode"],
+            "timedOut": exec_res["timedOut"],
             "verdict": exec_res["verdict"],
+            "status": exec_res["status"],
+            "optLevel": opt_level,
         }
     finally:
         cleanup_temp_files([temp_dir])
@@ -427,7 +480,8 @@ class RunnerRequestHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-transform")
-        self.send_header("Connection", "keep-alive")
+        self.send_header("Connection", "close")
+        self.close_connection = True
         self.send_header("X-Accel-Buffering", "no")
         self._set_cors_headers()
         self.end_headers()
