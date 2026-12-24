@@ -60,14 +60,14 @@ cd cham-bai-cpp
 
 #### 🍎 Trên macOS (`Chay_App.command`)
 
-Mở **Terminal** trong thư mục `cham-bai-cpp` và dán nguyên khối lệnh dưới đây (heredoc `'EOF'` giữ nguyên mọi ký tự `$` — không dính lỗi `\$`, tự tạo file chuẩn LF, tự cấp quyền chạy & kiểm tra cú pháp):
+Mở **Terminal** trong thư mục `cham-bai-cpp` và dán nguyên khối lệnh dưới đây (`'CMD_EOF'` giữ nguyên toàn bộ `$` và `"` mà không cần escape `\`, tự tạo file chuẩn LF, tự cấp quyền chạy & kiểm tra cú pháp):
 
-```bash
-cat << 'EOF' > Chay_App.command
+```zsh
+cat << 'CMD_EOF' > Chay_App.command
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
-
 echo "📂 Thư mục dự án: $(pwd)"
+
 if [ -d ".git" ]; then
   echo "🔄 Đang đồng bộ code từ GitHub..."
   git pull --ff-only origin main || echo "⚠️ Bỏ qua git pull (offline hoặc có thay đổi cục bộ)."
@@ -87,9 +87,9 @@ SERVER_PID=$!
 
 # Đợi tối đa 5 giây cho /health phản hồi rồi tự mở trang Web App
 for i in $(seq 1 10); do
-  if curl -sf http://127.0.0.1:3000/health >/dev/null 2>&1; then
+  if curl -sf [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health) >/dev/null 2>&1; then
     echo "✅ Server đã sẵn sàng! Đang mở giao diện chấm bài..."
-    open "https://leuyvu123456.github.io/cham-bai-cpp/"
+    open "[https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)"
     break
   fi
   sleep 0.5
@@ -99,7 +99,7 @@ wait "$SERVER_PID"
 echo ""
 echo "❌ Server đã dừng!"
 read -r -p "Nhấn Enter để đóng cửa sổ..."
-EOF
+CMD_EOF
 chmod +x Chay_App.command
 xattr -d com.apple.quarantine Chay_App.command 2>/dev/null || true
 bash -n Chay_App.command && echo "✅ Đã tạo Chay_App.command chuẩn!"
@@ -114,42 +114,37 @@ Từ sau bạn chỉ cần **nhấp đúp vào file `Chay_App.command`** để v
 Mở **PowerShell** trong thư mục `cham-bai-cpp` (Shift + Chuột phải → *Open PowerShell window here*) và dán nguyên khối lệnh dưới đây — here-string `@'...'@` giữ nguyên mọi ký tự đặc biệt (không lỗi escape `$`, `%`, `^`, `"`, `|`), ghi file chuẩn ASCII:
 
 ```powershell
-$bat = @'
+$batLines = @'
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
 if exist ".git" (
   git pull --ff-only origin main || echo Bo qua git pull.
 )
-
 REM Tat tien trinh cu dang LISTEN tren cong 3000
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr /C:":3000 " ^| findstr "LISTENING"') do (
   echo Dang tat server cu (PID: %%a)...
   taskkill /F /PID %%a >nul 2>&1
 )
-
 echo Dang khoi dong Local C++ Runner...
 start "C++ Runner" /MIN cmd /c "python server.py || py -3 server.py"
-
 set /a tries=0
 :waitloop
 set /a tries+=1
 timeout /t 1 /nobreak >nul
-curl -sf http://127.0.0.1:3000/health >nul 2>&1
+curl -sf [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health) >nul 2>&1
 if errorlevel 1 goto :notready
 echo Server da san sang! Dang mo giao dien...
-start https://leuyvu123456.github.io/cham-bai-cpp/
+start [https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)
 goto :done
-
 :notready
 if %tries% lss 10 goto :waitloop
 echo Server chua phan hoi, van mo trinh duyet...
-start https://leuyvu123456.github.io/cham-bai-cpp/
-
+start [https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)
 :done
 pause
-'@
-Set-Content -Path "Chay_App.bat" -Value $bat -Encoding ASCII
+'@ -split "`r?`n"
+[System.IO.File]::WriteAllLines((Join-Path (Get-Location) 'Chay_App.bat'), $batLines, [System.Text.Encoding]::ASCII)
 ```
 
 Nhấp đúp vào `Chay_App.bat` để khởi động tự động (tự tắt server cũ trên cổng 3000, đợi `/health` phản hồi rồi mới mở trình duyệt tới <https://leuyvu123456.github.io/cham-bai-cpp/>).
