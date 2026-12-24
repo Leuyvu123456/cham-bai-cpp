@@ -66,30 +66,28 @@ Mở **Terminal** trong thư mục `cham-bai-cpp` và dán nguyên khối lệnh
 cat << 'CMD_EOF' > Chay_App.command
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
-echo "📂 Thư mục dự án: $(pwd)"
+echo "Thu muc du an: $(pwd)"
 
 if [ -d ".git" ]; then
-  echo "🔄 Đang đồng bộ code từ GitHub..."
-  git pull --ff-only origin main || echo "⚠️ Bỏ qua git pull (offline hoặc có thay đổi cục bộ)."
+  echo "Dang dong bo code tu GitHub..."
+  git pull --ff-only origin main || echo "Bo qua git pull."
 fi
 
-# Chỉ tắt tiến trình đang LISTEN trên cổng 3000 (không đụng trình duyệt)
 OLD_PIDS=$(lsof -nP -iTCP:3000 -sTCP:LISTEN -t 2>/dev/null)
 if [ -n "$OLD_PIDS" ]; then
-  echo "🧹 Đang tắt server cũ (PID: $OLD_PIDS)..."
+  echo "Dang tat server cu (PID: $OLD_PIDS)..."
   kill -9 $OLD_PIDS 2>/dev/null
   sleep 0.5
 fi
 
-echo "🚀 Đang khởi động Local C++ Runner..."
+echo "Dang khoi dong Local C++ Runner..."
 python3 server.py &
 SERVER_PID=$!
 
-# Đợi tối đa 5 giây cho /health phản hồi rồi tự mở trang Web App
 for i in $(seq 1 10); do
-  if curl -sf [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health) >/dev/null 2>&1; then
-    echo "✅ Server đã sẵn sàng! Đang mở giao diện chấm bài..."
-    open "[https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)"
+  if curl -sf http://127.0.0.1:3000/health >/dev/null 2>&1; then
+    echo "Server da san sang! Dang mo giao dien..."
+    open "https://leuyvu123456.github.io/cham-bai-cpp/"
     break
   fi
   sleep 0.5
@@ -97,12 +95,10 @@ done
 
 wait "$SERVER_PID"
 echo ""
-echo "❌ Server đã dừng!"
-read -r -p "Nhấn Enter để đóng cửa sổ..."
+echo "Server da dung!"
+read -r -p "Nhan Enter de dong cua so..."
 CMD_EOF
-chmod +x Chay_App.command
-xattr -d com.apple.quarantine Chay_App.command 2>/dev/null || true
-bash -n Chay_App.command && echo "✅ Đã tạo Chay_App.command chuẩn!"
+chmod +x Chay_App.command && bash -n Chay_App.command && echo "OK"
 ```
 
 Từ sau bạn chỉ cần **nhấp đúp vào file `Chay_App.command`** để vừa cập nhật code mới, bật server cục bộ, vừa mở sẵn trang web trên trình duyệt.
