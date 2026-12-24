@@ -13,7 +13,7 @@ Server này biên dịch và thực thi mã nguồn C++ trực tiếp trên máy
 Chỉ chạy mã nguồn C++ do bạn tin cậy và không bind ra 0.0.0.0.
 Không lưu, không log API key của người dùng.
 """
-
+from __future__ import annotations
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
