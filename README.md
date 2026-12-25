@@ -34,7 +34,7 @@
 │  • Đề bài         │  • Code Editor (VS Code colors│  • Compiler Log      │
 │  • Lịch sử        │    + hsg+Tab + Snippets HSG)  │  • Test Cases        │
 │                   │  ───────────────────────────  │  • AI Grader         │
-│  [⚡ CHẤM BÀI]    │  • Input (stdin) / Output     │    (7 tabs + Ring)   │
+│  [⚡ CHẤM BÀI]     │  • Input (stdin) / Output     │    (7 tabs + Ring)   │
 └───────────────────┴───────────────────────────────┴──────────────────────┘
 ```
 
@@ -56,111 +56,25 @@ cd cham-bai-cpp
 
 *(Yêu cầu duy nhất: **Python 3** — chỉ dùng standard library — và **g++**.)*
 
-### Bước 2: Thêm file khởi chạy tự động vào thư mục `cham-bai-cpp`
+### Bước 2: Chạy file khởi chạy có sẵn trong thư mục dự án
+
+Hai file `Chay_App.command` (macOS) và `Chay_App.bat` (Windows) **đã có sẵn ngay trong thư mục gốc `cham-bai-cpp`** — không cần tạo thêm.
 
 #### 🍎 Trên macOS (`Chay_App.command`)
 
-Mở **Terminal** trong thư mục `cham-bai-cpp` và dán nguyên khối lệnh dưới đây (`'CMD_EOF'` giữ nguyên toàn bộ `$` và `"` mà không cần escape `\`, tự tạo file chuẩn LF, tự cấp quyền chạy & kiểm tra cú pháp):
+Nhấp đúp vào **`Chay_App.command`** trong thư mục `cham-bai-cpp` để tự động cập nhật code mới, bật `server.py` và mở sẵn giao diện web trên trình duyệt.
 
-```zsh
-cat << 'CMD_EOF' > Chay_App.command
-#!/bin/bash
-cd "$(dirname "$0")" || exit 1
-echo "Thu muc du an: $(pwd)"
-
-if [ -d ".git" ]; then
-  echo "Dang dong bo code tu GitHub..."
-  git pull --ff-only origin main || echo "Bo qua git pull."
-fi
-
-OLD_PIDS=$(lsof -nP -iTCP:3000 -sTCP:LISTEN -t 2>/dev/null)
-if [ -n "$OLD_PIDS" ]; then
-  echo "Dang tat server cu (PID: $OLD_PIDS)..."
-  kill -9 $OLD_PIDS 2>/dev/null
-  sleep 0.5
-fi
-
-echo "Dang khoi dong Local C++ Runner..."
-python3 server.py &
-SERVER_PID=$!
-
-for i in $(seq 1 10); do
-  if curl -sf http://127.0.0.1:3000/health >/dev/null 2>&1; then
-    echo "Server da san sang! Dang mo giao dien..."
-    open "https://leuyvu123456.github.io/cham-bai-cpp/"
-    break
-  fi
-  sleep 0.5
-done
-
-wait "$SERVER_PID"
-echo ""
-echo "Server da dung!"
-read -r -p "Nhan Enter de dong cua so..."
-CMD_EOF
-chmod +x Chay_App.command && bash -n Chay_App.command && echo "OK"
-```
-
-Từ sau bạn chỉ cần **nhấp đúp vào file `Chay_App.command`** để vừa cập nhật code mới, bật server cục bộ, vừa mở sẵn trang web trên trình duyệt.
-
-> Nếu từng lỡ tạo file có ký tự xuống dòng Windows (`CRLF`), chạy thêm: `sed -i '' 's/\r$//' Chay_App.command`
+> **Dự phòng** nếu tải ZIP bị mất quyền chạy hoặc macOS chặn: mở **Terminal** tại thư mục `cham-bai-cpp` và chạy:
+>
+> ```bash
+> chmod +x Chay_App.command && xattr -d com.apple.quarantine Chay_App.command
+> ```
 
 #### 🪟 Trên Windows (`Chay_App.bat`)
 
-Mở **PowerShell** trong thư mục `cham-bai-cpp` (Shift + Chuột phải → *Open PowerShell window here*) và dán nguyên khối lệnh dưới đây — here-string `@'...'@` giữ nguyên mọi ký tự đặc biệt (không lỗi escape `$`, `%`, `^`, `"`, `|`), ghi file chuẩn ASCII:
+Nhấp đúp vào **`Chay_App.bat`** trong thư mục `cham-bai-cpp` để tự động bật server và mở trình duyệt tới giao diện chấm bài.
 
-```powershell
-$batLines = @'
-@echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-if exist ".git" (
-  git pull --ff-only origin main || echo Bo qua git pull.
-)
-REM Tat tien trinh cu dang LISTEN tren cong 3000
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr /C:":3000 " ^| findstr "LISTENING"') do (
-  echo Dang tat server cu (PID: %%a)...
-  taskkill /F /PID %%a >nul 2>&1
-)
-echo Dang khoi dong Local C++ Runner...
-start "C++ Runner" /MIN cmd /c "python server.py || py -3 server.py"
-set /a tries=0
-:waitloop
-set /a tries+=1
-timeout /t 1 /nobreak >nul
-curl -sf [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health) >nul 2>&1
-if errorlevel 1 goto :notready
-echo Server da san sang! Dang mo giao dien...
-start [https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)
-goto :done
-:notready
-if %tries% lss 10 goto :waitloop
-echo Server chua phan hoi, van mo trinh duyet...
-start [https://leuyvu123456.github.io/cham-bai-cpp/](https://leuyvu123456.github.io/cham-bai-cpp/)
-:done
-pause
-'@ -split "`r?`n"
-[System.IO.File]::WriteAllLines((Join-Path (Get-Location) 'Chay_App.bat'), $batLines, [System.Text.Encoding]::ASCII)
-```
-
-Nhấp đúp vào `Chay_App.bat` để khởi động tự động (tự tắt server cũ trên cổng 3000, đợi `/health` phản hồi rồi mới mở trình duyệt tới <https://leuyvu123456.github.io/cham-bai-cpp/>).
-
----
-
-## ☁️ Cấu hình VNOJ Proxy (Cloudflare Worker)
-
-App đã tích hợp sẵn Cloudflare Worker mặc định để người dùng mới đồng bộ ngay. Nếu muốn tự triển khai Worker riêng:
-
-1. Đăng nhập **Cloudflare Dashboard → Workers & Pages → Create Worker**.
-2. Dán toàn bộ nội dung file `worker-vnoj/worker.js` rồi bấm **Deploy**.
-3. Vào **Settings → Variables and Secrets** của Worker, thêm biến môi trường:
-   * **Key:** `ALLOWED_ORIGINS`
-   * **Value:**
-
-     ```text
-     https://leuyvu123456.github.io,http://localhost:3000,http://127.0.0.1:3000
-     ```
-4. Dán URL `https://...workers.dev` vào **Settings (bánh răng) → VNOJ Worker URL** trên web → bấm **Test Connection** → **Save**.
+> Nếu **Windows SmartScreen** hiện cảnh báo, chọn **More info → Run anyway**.
 
 ---
 
@@ -184,7 +98,6 @@ App đã tích hợp sẵn Cloudflare Worker mặc định để người dùng 
 * **Math & Markdown:** Marked.js + KaTeX (có fallback offline thuần JS)
 * **Compiler:** Python Local Runner (`server.py`, `g++`, `shell=False`, isolated `cwd`, opt-level allowlist) + Wandbox API
 * **AI Review:** Google Gemini API (SSE Streaming + Auto Fallback)
-* **VNOJ CORS Proxy:** Cloudflare Workers (read-only allowlist `oj.vnoi.info`)
 
 ---
 
